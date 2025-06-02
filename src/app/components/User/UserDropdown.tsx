@@ -57,7 +57,7 @@ const UserDropdown: React.FC = () => {
   if (!user) {
     return (
       <div className="flex items-center space-x-4 text-sm font-normal">
-        <span>VNĐ</span>
+        {/* <span>VNĐ</span> */}
         <Link
           href="/login"
           className="bg-white text-booking-blue rounded px-3 py-1.5 font-semibold hover:bg-gray-100"

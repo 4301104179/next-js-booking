@@ -26,15 +26,15 @@ const exploreVietnamData = [
 const benefits = [
   {
     text: "Đặt lại dễ dàng, hoàn tiền ngay lập tức",
-    icon: "https://storage.googleapis.com/a1aa/image/437b8b9d-ae38-43d3-b1d6-d90ff6634751.jpg",
+    icon: "https://tse4.mm.bing.net/th?id=OIP.QdI-mzIaOVMEYXFrUR0hSQHaHa&pid=Api&P=0&h=180",
   },
   {
     text: "Hoàn 1 triệu đặt phòng đầu tiên",
-    icon: "https://storage.googleapis.com/a1aa/image/437b8b9d-ae38-43d3-b1d6-d90ff6634751.jpg",
+    icon: "https://tse4.mm.bing.net/th?id=OIP.QdI-mzIaOVMEYXFrUR0hSQHaHa&pid=Api&P=0&h=180",
   },
   {
     text: "Đặt và nhận điểm thưởng",
-    icon: "https://storage.googleapis.com/a1aa/image/437b8b9d-ae38-43d3-b1d6-d90ff6634751.jpg",
+    icon: "https://tse4.mm.bing.net/th?id=OIP.QdI-mzIaOVMEYXFrUR0hSQHaHa&pid=Api&P=0&h=180",
   },
 ];
 
