@@ -32,9 +32,13 @@ const Login = () => {
       setError("");
       await signInWithPopup(auth, googleProvider);
       // Firebase sẽ tự động quản lý phiên đăng nhập
-    } catch (err: any) {
+    } catch (err: Error | unknown) {
       console.error(err);
-      setError(getFriendlyErrorMessage(err.code));
+      if (err instanceof Error) {
+        setError(getFriendlyErrorMessage(err.message));
+      } else {
+        setError("Đã có lỗi xảy ra. Vui lòng thử lại sau.");
+      }
     }
   };
 
@@ -43,9 +47,13 @@ const Login = () => {
     try {
       setError("");
       await signInWithPopup(auth, facebookProvider);
-    } catch (err: any) {
+    } catch (err: Error | unknown) {
       console.error(err);
-      setError(getFriendlyErrorMessage(err.code));
+      if (err instanceof Error) {
+        setError(getFriendlyErrorMessage(err.message));
+      } else {
+        setError("Đã có lỗi xảy ra. Vui lòng thử lại sau.");
+      }
     }
   };
 

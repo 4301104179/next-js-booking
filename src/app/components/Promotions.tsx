@@ -1,9 +1,13 @@
+import Image from "next/image";
+
 const Promotions = () => (
   <section className="max-w-[1200px] mx-auto px-4 mt-14">
     <h2 className="font-semibold text-xl mb-6">Ưu đãi</h2>
     <div className="flex flex-col sm:flex-row sm:space-x-8 space-y-8 sm:space-y-0">
       <div className="flex-1 border border-gray-200 rounded-lg p-6 flex items-center space-x-6">
-        <img
+        <Image
+          width={96}
+          height={96}
           alt="Two people smiling and enjoying a vacation"
           className="w-24 h-24 rounded object-cover"
           src="https://storage.googleapis.com/a1aa/image/ea225f1c-8603-4797-6313-94d51f9d9eeb.jpg"
@@ -18,7 +22,9 @@ const Promotions = () => (
         </div>
       </div>
       <div className="flex-1 bg-booking-promo rounded-lg p-6 text-white flex items-center space-x-6">
-        <img
+        <Image
+          width={96}
+          height={96}
           alt="Happy family with kids enjoying a vacation"
           className="w-24 h-24 rounded object-cover"
           src="https://storage.googleapis.com/a1aa/image/104f1a5b-1171-4811-9eda-90f17e82d37f.jpg"

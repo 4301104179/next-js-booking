@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 const accommodationData = [
   {
@@ -35,7 +36,9 @@ const AccommodationTypes = () => (
           className="cursor-pointer rounded-lg overflow-hidden shadow-sm hover:shadow-md transition"
         >
           <Link href={`/apartment/${item.id}`}>
-            <img
+            <Image
+              width={400}
+              height={200}
               alt={`${item.title} accommodation`}
               className="w-full h-36 object-cover"
               src={item.img}

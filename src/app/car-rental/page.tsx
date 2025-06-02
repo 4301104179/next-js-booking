@@ -1,4 +1,4 @@
-import CarRentalHeader from "../components/CarRentalPage/CarRentalHeader";
+// import CarRentalHeader from "../components/CarRentalPage/CarRentalHeader";
 import CarRentalHero from "../components/CarRentalPage/CarRentalHero";
 import CarRentalSearch from "../components/CarRentalPage/CarRentalSearch";
 import CarListings from "../components/CarRentalPage/CarListings";

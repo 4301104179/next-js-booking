@@ -154,7 +154,7 @@ const ApartmentDetail = () => {
   const id = params?.id as string; // Lấy id từ params, giả định id là string
   // In a real app, fetch apartment data based on id. Using mock data here.
   const apartment = mockApartment;
-
+  console.log("Apartment ID:", id); // Debugging log
   return (
     <div className="bg-white text-gray-900">
       <Header />

@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const exploreVietnamData = [
   {
     title: "TP Hồ Chí Minh",
@@ -45,7 +47,9 @@ const ExploreVietnam = () => (
           key={idx}
           className="cursor-pointer text-center text-sm text-gray-700"
         >
-          <img
+          <Image
+            width={200}
+            height={150}
             alt={`${item.title} city view`}
             className="rounded object-cover w-full h-24 mb-2"
             src={item.img}
@@ -57,7 +61,7 @@ const ExploreVietnam = () => (
     <div className="flex flex-wrap justify-between text-sm text-gray-600 space-y-3 sm:space-y-0">
       {benefits.map((benefit, idx) => (
         <div key={idx} className="flex items-center space-x-3 w-full sm:w-auto">
-          <img alt="Checkmark icon" className="w-6 h-6" src={benefit.icon} />
+          <Image width={16} height={16} alt="Checkmark icon" className="w-6 h-6" src={benefit.icon} />
           <p>{benefit.text}</p>
         </div>
       ))}

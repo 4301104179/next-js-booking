@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const footerData = [
   {
     title: "Hỗ trợ",
@@ -67,7 +69,9 @@ const CarRentalFooter = () => (
       ))}
     </div>
     <div className="flex items-center space-x-2 text-xs text-gray-600 mb-4">
-      <img
+      <Image
+        width={16}
+        height={16}
         alt="Cờ Việt Nam"
         className="w-4 h-4 object-contain"
         src="https://storage.googleapis.com/a1aa/image/3df26acb-b448-4da6-5a41-bc9a65e3548f.jpg"
@@ -81,27 +85,37 @@ const CarRentalFooter = () => (
       Bản quyền © 1996 – 2023 Booking.com™ Bảo lưu quyền.
     </p>
     <div className="flex justify-center space-x-4">
-      <img
+      <Image
+        width={20}
+        height={20}
         alt="Logo Booking.com màu xanh dương"
         className="h-5 object-contain"
         src="https://storage.googleapis.com/a1aa/image/c9dccf26-430b-461a-51eb-4d8e3ba55651.jpg"
       />
-      <img
+      <Image
+        width={20}
+        height={20}
         alt="Logo priceline màu xanh dương"
         className="h-5 object-contain"
         src="https://storage.googleapis.com/a1aa/image/fb2ddb39-9d5f-490c-4f8e-e5f8a6766a9f.jpg"
       />
-      <img
+      <Image
+        width={20}
+        height={20}
         alt="Logo KAYAK màu cam"
         className="h-5 object-contain"
         src="https://storage.googleapis.com/a1aa/image/98552729-2bfe-4ade-793a-9dcd75491629.jpg"
       />
-      <img
+      <Image
+        width={20}
+        height={20}
         alt="Logo agoda nhiều màu"
         className="h-5 object-contain"
         src="https://storage.googleapis.com/a1aa/image/ce059739-53f0-497f-a403-2d54cc621bb2.jpg"
       />
-      <img
+      <Image
+        width={20}
+        height={20}
         alt="Logo OpenTable màu đỏ"
         className="h-5 object-contain"
         src="https://storage.googleapis.com/a1aa/image/220b5ee0-6308-4e91-e80d-f0e1d10dc7f2.jpg"

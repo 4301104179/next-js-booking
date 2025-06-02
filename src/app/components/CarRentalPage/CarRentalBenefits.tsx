@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const benefitsData = [
   {
     img: "https://storage.googleapis.com/a1aa/image/9d26008c-dc2f-4b04-4301-ada0059dc891.jpg",
@@ -21,7 +23,9 @@ const CarRentalBenefits = () => (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between space-y-6 sm:space-y-0">
       {benefitsData.map((benefit, idx) => (
         <div key={idx} className="flex items-center space-x-3 max-w-xs">
-          <img
+          <Image
+            width={48}
+            height={48}
             alt={benefit.title}
             className="w-12 h-12 rounded-full object-cover"
             src={benefit.img}

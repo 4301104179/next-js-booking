@@ -30,7 +30,7 @@ const GuestUser = () => {
   const [activeTab, setActiveTab] = useState<"guBookings" | "guVehicleRentals">(
     "guBookings"
   );
-  const [guBookings, setGuBookings] = useState<Booking[]>([
+  const [guBookings] = useState<Booking[]>([
     {
       id: "BG1001",
       hotel: "Sunrise Hotel",
@@ -48,7 +48,7 @@ const GuestUser = () => {
       status: "Cancelled",
     },
   ]);
-  const [vehicleRentals, setVehicleRentals] = useState<VehicleRental[]>([
+  const [vehicleRentals] = useState<VehicleRental[]>([
     {
       id: "VR3001",
       vehicle: "Toyota Corolla",
@@ -84,10 +84,10 @@ const GuestUser = () => {
     setActiveTab(tab);
   };
 
-  const handlePersonalFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert("Guest personal information updated! (Demo)");
-  };
+  // const handlePersonalFormSubmit = (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   alert("Guest personal information updated! (Demo)");
+  // };
 
   if (!user) {
     return <div>Loading...</div>;

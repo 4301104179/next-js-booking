@@ -196,9 +196,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCheck,
   faTimes,
-  faSearch,
-  faLock,
-  faUserFriends,
 } from '@fortawesome/free-solid-svg-icons';
 
 const Profile = () => {
@@ -264,6 +261,7 @@ const Profile = () => {
   // Xử lý khi nhấn "Check" (cập nhật)
   const handleSaveClick = (field: string) => {
     // Ở đây có thể thêm logic lưu dữ liệu, ví dụ: gọi API để cập nhật
+    console.log(`Cập nhật ${field}:`, formData[field as keyof typeof formData]);
     setEditingField(null);
   };
 

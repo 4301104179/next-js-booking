@@ -1,6 +1,10 @@
+import Image from "next/image";
+
 const Hero = () => (
   <section className="relative w-full">
-    <img
+    <Image
+      width={1920}
+      height={450}
       alt="Family walking at resort at sunset with warm lighting and wooden cabins"
       className="w-full h-[450px] object-cover"
       src="https://storage.googleapis.com/a1aa/image/052d6802-a22d-465b-7ccc-7963319fc568.jpg"

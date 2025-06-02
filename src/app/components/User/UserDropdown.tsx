@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { auth } from "../../utils/firebase";
-import { signOut, onAuthStateChanged, User } from "firebase/auth";
+import { signOut, onAuthStateChanged } from "firebase/auth";
 
 // Định nghĩa kiểu dữ liệu cho user từ Firebase
 interface FirebaseUser {
@@ -19,6 +19,7 @@ const UserDropdown: React.FC = () => {
   const router = useRouter();
   const pathname = usePathname();
   const dropdownRef = useRef<HTMLDivElement>(null);
+  console.log("pathname", pathname);
 
   // Theo dõi trạng thái đăng nhập của user
   useEffect(() => {

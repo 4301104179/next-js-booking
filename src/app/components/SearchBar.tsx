@@ -7,7 +7,7 @@ interface SearchFilters {
   destination: string;
   checkInDate: string;
   checkOutDate: string;
-  guestsAndRooms: string;
+  guests: string;
 }
 
 const SearchBar = () => {
@@ -15,7 +15,7 @@ const SearchBar = () => {
     destination: "",
     checkInDate: "",
     checkOutDate: "",
-    guestsAndRooms: "",
+    guests: "",
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {

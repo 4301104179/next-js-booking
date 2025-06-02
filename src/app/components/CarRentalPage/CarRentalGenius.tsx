@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const CarRentalGenius = () => (
   <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
     <h2 className="font-extrabold text-base mb-3">Đi nhiều hơn, chi ít hơn</h2>
@@ -23,7 +25,9 @@ const CarRentalGenius = () => (
         </div>
       </div>
       <div className="mt-4 sm:mt-0">
-        <img
+        <Image
+          width={100}
+          height={80}
           alt="Hộp quà Genius màu xanh với confetti và nền xanh dương"
           className="w-[100px] h-[80px] object-contain"
           src="https://storage.googleapis.com/a1aa/image/80589fa5-818f-4002-30db-2f4fb889d6ea.jpg"

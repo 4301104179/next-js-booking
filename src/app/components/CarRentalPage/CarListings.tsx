@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 export interface CarSpecs {
   seats: string;
@@ -67,7 +68,9 @@ const CarListings: React.FC<CarListingsProps> = ({ cars }) => {
             tabIndex={0}
             aria-label={`${car.title}, giá ${car.price}`}
           >
-            <img
+            <Image
+              width={400}
+              height={200}
               src={car.image}
               alt={car.alt}
               className="w-full h-48 object-cover border-b border-gray-200"

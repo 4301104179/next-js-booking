@@ -12,9 +12,26 @@ interface Filters {
   carType: string;
 }
 
+interface CarSpecs {
+  seats: string;
+  transmission: string;
+  fuel: string;
+}
+
+interface Car {
+  id: string;
+  title: string;
+  type: string;
+  image: string;
+  alt: string;
+  details: string;
+  price: string;
+  specs: CarSpecs;
+}
+
 // Định nghĩa kiểu dữ liệu cho props
 interface CarRentalSearchProps {
-  cars: any[]; // Có thể tinh chỉnh kiểu dữ liệu cho cars tùy theo cấu trúc thực tế
+  cars: Car[]; // Có thể tinh chỉnh kiểu dữ liệu cho cars tùy theo cấu trúc thực tế
 }
 
 const CarRentalSearch: React.FC<CarRentalSearchProps> = ({ cars }) => {
@@ -26,6 +43,8 @@ const CarRentalSearch: React.FC<CarRentalSearchProps> = ({ cars }) => {
     dropoffTime: "",
     carType: "",
   });
+
+  console.log(cars, "cars from CarRentalSearch");
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>

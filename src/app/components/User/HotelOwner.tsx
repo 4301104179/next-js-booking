@@ -1342,7 +1342,7 @@ const HotelOwner = () => {
     beds: '',
     price: '',
   });
-  const [hoBookings, setHoBookings] = useState<Booking[]>([
+  const [hoBookings] = useState<Booking[]>([
     {
       id: 'B001',
       guestName: 'Alice Johnson',

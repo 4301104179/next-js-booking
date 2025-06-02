@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 const popularDestinationsData = [
   {
@@ -59,7 +60,9 @@ const PopularDestinations = () => (
             href={`/apartment/${item.id}`}
             className="relative rounded-lg overflow-hidden cursor-pointer shadow-md hover:shadow-lg transition"
           >
-            <img
+            <Image
+              width={600}
+              height={400}
               alt={`${item.title} scenic view`}
               className="w-full h-56 object-cover"
               src={item.img}
@@ -82,7 +85,9 @@ const PopularDestinations = () => (
               item.hiddenOnMobile ? "hidden sm:block" : ""
             }`}
           >
-            <img
+            <Image
+              width={300}
+              height={200}
               alt={`${item.title} scenic view`}
               className="w-full h-36 object-cover"
               src={item.img}
