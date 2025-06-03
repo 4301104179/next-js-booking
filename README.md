@@ -47,17 +47,17 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ```
 booking-clone-next/
-├── src/
-│   ├── app/                 # Main application directory
-│   │   ├── components/      # Components
-│   │   ├── context/        # Context providers
-│   │   ├── utils/          # Utility functions
-│   │   └── ...
-│   ├── public/             # Static files
-│   └── ...
-├── .env.local              # Environment variables
-├── package.json
-└── ...
++-- src/
+�   +-- app/                 # Main application directory
+�   �   +-- components/      # Components
+�   �   +-- context/        # Context providers
+�   �   +-- utils/          # Utility functions
+�   �   +-- ...
+�   +-- public/             # Static files
+�   +-- ...
++-- .env.local              # Environment variables
++-- package.json
++-- ...
 ```
 
 ## Key Features
