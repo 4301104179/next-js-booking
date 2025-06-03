@@ -24,7 +24,7 @@ yarn install
 ```
 
 3. Create environment file:
-Create a `.env.local` file in the root directory and add the following environment variables:
+Create a `.env` file in the root directory and add the following environment variables:
 ```env
 NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_auth_domain
@@ -48,14 +48,14 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ```
 booking-clone-next/
 +-- src/
-¦   +-- app/                 # Main application directory
-¦   ¦   +-- components/      # Components
-¦   ¦   +-- context/        # Context providers
-¦   ¦   +-- utils/          # Utility functions
-¦   ¦   +-- ...
-¦   +-- public/             # Static files
-¦   +-- ...
-+-- .env.local              # Environment variables
+ï¿½   +-- app/                 # Main application directory
+ï¿½   ï¿½   +-- components/      # Components
+ï¿½   ï¿½   +-- context/        # Context providers
+ï¿½   ï¿½   +-- utils/          # Utility functions
+ï¿½   ï¿½   +-- ...
+ï¿½   +-- public/             # Static files
+ï¿½   +-- ...
++-- .env             # Environment variables
 +-- package.json
 +-- ...
 ```
