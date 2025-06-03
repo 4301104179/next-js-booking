@@ -1,12 +1,12 @@
-"use client"; // Đánh dấu component là Client Component vì sử dụng useEffect và useState
+"use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import Header from "@/app/components/Header";
-import { useAuth } from "@/app/context/AuthContext";
+import { auth } from "../../utils/firebase";
+import { onAuthStateChanged, User } from "firebase/auth";
 
-// Định nghĩa kiểu dữ liệu
 interface Booking {
   id: string;
   hotel: string;
@@ -25,7 +25,7 @@ interface VehicleRental {
 }
 
 const GuestUser = () => {
-  // const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [activeTab, setActiveTab] = useState<"guBookings" | "guVehicleRentals">(
     "guBookings"
   );
@@ -65,35 +65,178 @@ const GuestUser = () => {
   ]);
   const router = useRouter();
   const pathname = usePathname();
-  const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push(
-        `/login?from=${encodeURIComponent(pathname || "/profile/guest-user")}`
-      );
-    }
-  }, [user, loading, router, pathname]);
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (!currentUser) {
+        router.push(
+          `/login?from=${encodeURIComponent(pathname || "/profile/guest-user")}`
+        );
+      } else {
+        setUser(currentUser);
+      }
+    });
+    return () => unsubscribe();
+  }, [router, pathname]);
 
   const handleTabChange = (tab: "guBookings" | "guVehicleRentals") => {
     setActiveTab(tab);
   };
 
   // const handlePersonalFormSubmit = (e: React.FormEvent) => {
-  //   e.preventDefault();
+  //   e.preventDefault();More actions
   //   alert("Guest personal information updated! (Demo)");
   // };
 
-  if (loading) {
-    return <div>Loading...</div>;
-  }
+  if (!user) return <div>Loading...</div>;
 
-  if (!user) {
-    return null;
-  }
+  // return (
+  //   <div className="bg-gray-100 text-gray-900 min-h-screen">
+  //     <Header />
+  //     <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-6">
+  //       <nav
+  //         className="w-full md:w-72 bg-white rounded-lg border border-gray-200 shadow-sm"
+  //         aria-label="Sidebar"
+  //       >
+  //         <ul className="divide-y divide-gray-200">
+  //           <li>
+  //             <Link
+  //               href="/profile"
+  //               className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
+  //             >
+  //               <i className="fas fa-search text-xs"></i> Thông tin cá nhân
+  //             </Link>
+  //           </li>
+  //           <li>
+  //             <Link
+  //               href="/profile/hotel-owner"
+  //               className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
+  //             >
+  //               <i className="fas fa-hotel text-xs"></i> Quản lý nơi lưu trú
+  //             </Link>
+  //           </li>
+  //           <li>
+  //             <Link
+  //               href="/profile/guest-user"
+  //               className="flex items-center gap-3 px-4 py-3 text-sm text-green-700 bg-green-50 rounded-lg"
+  //             >
+  //               <i className="fas fa-suitcase text-xs"></i> Quản lý thông tin
+  //               thuê
+  //             </Link>
+  //           </li>
+  //         </ul>
+  //       </nav>
 
+  //       <main className="flex-1">
+  //         <nav
+  //           className="flex border-b-2 border-gray-200 mb-5"
+  //           role="tablist"
+  //           aria-label="Guest User Sections"
+  //         >
+  //           <button
+  //             className={`px-7 py-3 font-semibold text-base text-gray-600 border-b-2 ${
+  //               activeTab === "guBookings"
+  //                 ? "text-green-800 border-green-800"
+  //                 : "border-transparent"
+  //             } hover:text-green-700 transition-colors`}
+  //             role="tab"
+  //             aria-selected={activeTab === "guBookings"}
+  //             onClick={() => setActiveTab("guBookings")}
+  //           >
+  //             Booking Orders
+  //           </button>
+  //           <button
+  //             className={`px-7 py-3 font-semibold text-base text-gray-600 border-b-2 ${
+  //               activeTab === "guVehicleRentals"
+  //                 ? "text-green-800 border-green-800"
+  //                 : "border-transparent"
+  //             } hover:text-green-700 transition-colors`}
+  //             role="tab"
+  //             aria-selected={activeTab === "guVehicleRentals"}
+  //             onClick={() => setActiveTab("guVehicleRentals")}
+  //           >
+  //             Vehicle Rental Orders
+  //           </button>
+  //         </nav>
+
+  //         <div
+  //           id="guBookings"
+  //           className={`tab-content ${
+  //             activeTab === "guBookings" ? "block" : "hidden"
+  //           } animate-fadeIn`}
+  //           role="tabpanel"
+  //         >
+  //           <h2 className="text-xl font-bold mb-4">Manage Booking Orders</h2>
+  //           <div className="max-w-4xl">
+  //             {guBookings.map((booking) => (
+  //               <div
+  //                 key={booking.id}
+  //                 className="bg-gray-50 border-2 border-gray-300 rounded-lg p-4 mb-4"
+  //               >
+  //                 <div className="font-bold text-base text-green-800 mb-2">
+  //                   Booking ID: {booking.id} - {booking.hotel}
+  //                 </div>
+  //                 <div className="text-sm text-gray-700">
+  //                   Room Type: {booking.room}
+  //                 </div>
+  //                 <div className="text-sm text-gray-700">
+  //                   Check-in: {booking.checkIn}
+  //                 </div>
+  //                 <div className="text-sm text-gray-700">
+  //                   Check-out: {booking.checkOut}
+  //                 </div>
+  //                 <div
+  //                   className={`mt-2 font-semibold ${
+  //                     booking.status.toLowerCase() === "cancelled"
+  //                       ? "text-red-700"
+  //                       : "text-green-700"
+  //                   }`}
+  //                 >
+  //                   {booking.status}
+  //                 </div>
+  //               </div>
+  //             ))}
+  //           </div>
+  //         </div>
+
+  //         <div
+  //           id="guVehicleRentals"
+  //           className={`tab-content ${
+  //             activeTab === "guVehicleRentals" ? "block" : "hidden"
+  //           } animate-fadeIn`}
+  //           role="tabpanel"
+  //         >
+  //           <h2 className="text-xl font-bold mb-4">
+  //             Manage Vehicle Rental Orders
+  //           </h2>
+  //           <div className="max-w-4xl">
+  //             {vehicleRentals.map((rental) => (
+  //               <div
+  //                 key={rental.id}
+  //                 className="bg-gray-50 border-2 border-gray-300 rounded-lg p-4 mb-4"
+  //               >
+  //                 <div className="font-bold text-base text-green-800 mb-2">
+  //                   Rental ID: {rental.id} - {rental.vehicle}
+  //                 </div>
+  //                 <div className="text-sm text-gray-700">
+  //                   Start Date: {rental.rentalStart}
+  //                 </div>
+  //                 <div className="text-sm text-gray-700">
+  //                   End Date: {rental.rentalEnd}
+  //                 </div>
+  //                 <div className="mt-2 font-semibold text-green-700">
+  //                   {rental.status}
+  //                 </div>
+  //               </div>
+  //             ))}
+  //           </div>
+  //         </div>
+  //       </main>
+  //     </div>
+  //   </div>
+  // );
   return (
-    <div className="bg-white font-sans text-gray-900">
+    <div className="bg-gray-100 text-gray-900 min-h-screen">
       <Header />
       <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-6">
         {/* Left menu */}
@@ -125,7 +268,7 @@ const GuestUser = () => {
                 href="/profile/guest-user"
                 className="flex items-center gap-3 px-4 py-3 text-sm text-green-700 bg-green-50 rounded-lg"
               >
-                <i className="fas fa-user-friends text-xs"></i>
+                <i className="fas fa-suitcase text-xs"></i>
                 Quản lý thông tin thuê
               </Link>
             </li>
@@ -133,102 +276,115 @@ const GuestUser = () => {
         </nav>
 
         {/* Right content */}
-        <section className="flex-1">
-          <h1 className="text-xl font-extrabold mb-1">Đặt chỗ và chuyến đi</h1>
-          <p className="text-xs text-gray-600 mb-4">
-            Quản lý đặt chỗ và chuyến đi của bạn
-          </p>
+        <main className="flex-1">
+          <nav
+            className="flex border-b-2 border-gray-200 mb-5"
+            role="tablist"
+            aria-label="Guest User Sections"
+          >
+            <button
+              className={`px-7 py-3 font-semibold text-base text-gray-600 border-b-2 ${
+                activeTab === "guBookings"
+                  ? "text-green-800 border-green-800"
+                  : "border-transparent"
+              } hover:text-green-700 transition-colors`}
+              role="tab"
+              aria-selected={activeTab === "guBookings"}
+              aria-controls="guBookings"
+              onClick={() => handleTabChange("guBookings")}
+            >
+              Booking Orders
+            </button>
+            <button
+              className={`px-7 py-3 font-semibold text-base text-gray-600 border-b-2 ${
+                activeTab === "guVehicleRentals"
+                  ? "text-green-800 border-green-800"
+                  : "border-transparent"
+              } hover:text-green-700 transition-colors`}
+              role="tab"
+              aria-selected={activeTab === "guVehicleRentals"}
+              aria-controls="guVehicleRentals"
+              onClick={() => handleTabChange("guVehicleRentals")}
+            >
+              Vehicle Rental Orders
+            </button>
+          </nav>
 
-          {/* Tabs */}
-          <div className="border-b border-gray-200 mb-6">
-            <nav className="-mb-px flex space-x-8">
-              <button
-                onClick={() => handleTabChange("guBookings")}
-                className={`${
-                  activeTab === "guBookings"
-                    ? "border-booking-button text-booking-button"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
-              >
-                Đặt chỗ
-              </button>
-              <button
-                onClick={() => handleTabChange("guVehicleRentals")}
-                className={`${
-                  activeTab === "guVehicleRentals"
-                    ? "border-booking-button text-booking-button"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
-              >
-                Thuê xe
-              </button>
-            </nav>
-          </div>
-
-          {/* Tab content */}
-          {activeTab === "guBookings" ? (
-            <div className="space-y-4">
+          <div
+            id="guBookings"
+            className={`tab-content ${
+              activeTab === "guBookings" ? "block" : "hidden"
+            } animate-fadeIn`}
+            role="tabpanel"
+            aria-labelledby="tab-guBookings"
+          >
+            <h2 className="text-xl font-bold mb-4">Manage Booking Orders</h2>
+            <div className="max-w-4xl">
               {guBookings.map((booking) => (
                 <div
                   key={booking.id}
-                  className="border border-gray-200 rounded-lg p-4"
+                  className="bg-gray-50 border-2 border-gray-300 rounded-lg p-4 mb-4"
                 >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-semibold text-sm">{booking.hotel}</h3>
-                      <p className="text-xs text-gray-600">{booking.room}</p>
-                    </div>
-                    <span
-                      className={`text-xs font-semibold px-2 py-1 rounded ${
-                        booking.status === "Confirmed"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {booking.status}
-                    </span>
+                  <div className="font-bold text-base text-green-800 mb-2">
+                    Booking ID: {booking.id} - {booking.hotel}
                   </div>
-                  <div className="mt-2 text-xs text-gray-600">
-                    <p>Check-in: {booking.checkIn}</p>
-                    <p>Check-out: {booking.checkOut}</p>
+                  <div className="text-sm text-gray-700">
+                    Room Type: {booking.room}
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    Check-in: {booking.checkIn}
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    Check-out: {booking.checkOut}
+                  </div>
+                  <div
+                    className={`mt-2 font-semibold ${
+                      booking.status.toLowerCase() === "cancelled"
+                        ? "text-red-700"
+                        : "text-green-700"
+                    }`}
+                  >
+                    {booking.status}
                   </div>
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="space-y-4">
+          </div>
+
+          <div
+            id="guVehicleRentals"
+            className={`tab-content ${
+              activeTab === "guVehicleRentals" ? "block" : "hidden"
+            } animate-fadeIn`}
+            role="tabpanel"
+            aria-labelledby="tab-guVehicleRentals"
+          >
+            <h2 className="text-xl font-bold mb-4">
+              Manage Vehicle Rental Orders
+            </h2>
+            <div className="max-w-4xl">
               {vehicleRentals.map((rental) => (
                 <div
                   key={rental.id}
-                  className="border border-gray-200 rounded-lg p-4"
+                  className="bg-gray-50 border-2 border-gray-300 rounded-lg p-4 mb-4"
                 >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-semibold text-sm">
-                        {rental.vehicle}
-                      </h3>
-                    </div>
-                    <span
-                      className={`text-xs font-semibold px-2 py-1 rounded ${
-                        rental.status === "Completed"
-                          ? "bg-gray-100 text-gray-800"
-                          : rental.status === "Confirmed"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {rental.status}
-                    </span>
+                  <div className="font-bold text-base text-green-800 mb-2">
+                    Rental ID: {rental.id} - {rental.vehicle}
                   </div>
-                  <div className="mt-2 text-xs text-gray-600">
-                    <p>Ngày bắt đầu: {rental.rentalStart}</p>
-                    <p>Ngày kết thúc: {rental.rentalEnd}</p>
+                  <div className="text-sm text-gray-700">
+                    Start Date: {rental.rentalStart}
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    End Date: {rental.rentalEnd}
+                  </div>
+                  <div className="mt-2 font-semibold text-green-700">
+                    {rental.status}
                   </div>
                 </div>
               ))}
             </div>
-          )}
-        </section>
+          </div>
+        </main>
       </div>
     </div>
   );

@@ -63,7 +63,8 @@ interface HeaderProps {
   activeTab?: 'home' | 'car-rental'
 }
 
-const Header: React.FC<HeaderProps> = ({ activeTab = 'home' }) => {
+const Header: React.FC<HeaderProps> = ({ activeTab }) => {
+  console.log(activeTab)
   return (
     <header className="bg-booking-blue text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -112,7 +113,7 @@ const Header: React.FC<HeaderProps> = ({ activeTab = 'home' }) => {
                     <span>Thuê xe</span>
                   </button>
                 ) : (
-                  <Link href="/car-rental" className="hover:text-white/80">
+                  <Link href="/car-rental" className="flex items-center space-x-1 hover:text-white/80">
                     <span>Thuê xe</span>
                   </Link>
                 )}

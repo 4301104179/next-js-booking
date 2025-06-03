@@ -40,6 +40,7 @@ const SearchBar = () => {
         {/* Destination */}
         <div className="flex-1 min-w-[150px]">
           <input
+            suppressHydrationWarning
             aria-label="Destination input"
             className="w-full border border-yellow-500 rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-yellow-200"
             placeholder="Bạn muốn đi đâu?"
@@ -79,6 +80,7 @@ const SearchBar = () => {
         {/* Guests */}
         <div className="flex-1 min-w-[150px]">
           <input
+            suppressHydrationWarning
             aria-label="Guests input"
             className="w-full border border-yellow-500 rounded px-3 py-2 text-sm placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-yellow-200"
             placeholder="Số người"
@@ -93,6 +95,7 @@ const SearchBar = () => {
         <button
           className="bg-green-600 text-white px-4 py-2 rounded text-sm font-semibold hover:bg-green-700 transition-colors"
           type="submit"
+          suppressHydrationWarning
         >
           Tìm
         </button>

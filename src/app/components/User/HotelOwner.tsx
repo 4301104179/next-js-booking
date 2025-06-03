@@ -1,4 +1,4 @@
-// "use client"; // Đánh dấu component là Client Component vì sử dụng useEffect và useState
+// "use client"; // Đánh dấu component là Client Component vì sử dụng useEffect và useStateMore actions
 
 // import { useState, useEffect } from "react";
 // import Link from "next/link";
@@ -1253,7 +1253,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useAuth } from "@/app/context/AuthContext";
+import { auth } from "../../utils/firebase";
+import { onAuthStateChanged, User } from "firebase/auth";
 import Header from "@/app/components/Header";
 
 // Định nghĩa kiểu dữ liệu
@@ -1301,12 +1302,13 @@ interface Booking {
 }
 
 const HotelOwner = () => {
+  const [user, setUser] = useState<User | null>(null);
   const [activeTab, setActiveTab] = useState<
     "hoUploadHotel" | "hoRooms" | "hoBookings" | "hoReports"
   >("hoUploadHotel");
   const [hotels, setHotels] = useState<HotelForm[]>([]);
   const [editingHotelIndex, setEditingHotelIndex] = useState<number>(-1);
-  const [isAddingHotel, setIsAddingHotel] = useState<boolean>(false);
+  const [isAddingHotel, setIsAddingHotel] = useState<boolean>(false); // Thay thế isHotelModalOpen
   const [showWelcome, setShowWelcome] = useState<boolean>(true);
   const [hotelForm, setHotelForm] = useState<HotelForm>({
     hotelName: "",
@@ -1360,15 +1362,21 @@ const HotelOwner = () => {
   ]);
   const router = useRouter();
   const pathname = usePathname();
-  const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push(
-        `/login?from=${encodeURIComponent(pathname || "/profile/hotel-owner")}`
-      );
-    }
-  }, [user, loading, router, pathname]);
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (!currentUser) {
+        router.push(
+          `/login?from=${encodeURIComponent(
+            pathname || "/profile/hotel-owner"
+          )}`
+        );
+      } else {
+        setUser(currentUser);
+      }
+    });
+    return () => unsubscribe();
+  }, [router, pathname]);
 
   const handleTabChange = (
     tab: "hoUploadHotel" | "hoRooms" | "hoBookings" | "hoReports"
@@ -1377,7 +1385,7 @@ const HotelOwner = () => {
     if (tab !== "hoUploadHotel") {
       setShowWelcome(false);
     }
-    setIsAddingHotel(false);
+    setIsAddingHotel(false); // Quay lại danh sách khi chuyển tab
   };
 
   const startHotelSetup = () => {
@@ -1537,16 +1545,12 @@ const HotelOwner = () => {
     }
   };
 
-  if (loading) {
+  if (!user) {
     return <div>Loading...</div>;
   }
 
-  if (!user) {
-    return null;
-  }
-
   return (
-    <div className="bg-white font-sans text-gray-900">
+    <div className="bg-gray-100 text-gray-900 min-h-screen">
       <Header />
       <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-6">
         {/* Left menu */}
@@ -1569,7 +1573,7 @@ const HotelOwner = () => {
                 href="/profile/hotel-owner"
                 className="flex items-center gap-3 px-4 py-3 text-sm text-green-700 bg-green-50 rounded-lg"
               >
-                <i className="fas fa-lock text-xs"></i>
+                <i className="fas fa-hotel text-xs"></i>
                 Quản lý nơi lưu trú
               </Link>
             </li>
@@ -1578,7 +1582,7 @@ const HotelOwner = () => {
                 href="/profile/guest-user"
                 className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
               >
-                <i className="fas fa-user-friends text-xs"></i>
+                <i className="fas fa-suitcase text-xs"></i>
                 Quản lý thông tin thuê
               </Link>
             </li>
@@ -1586,264 +1590,869 @@ const HotelOwner = () => {
         </nav>
 
         {/* Right content */}
-        <section className="flex-1">
-          <h1 className="text-xl font-extrabold mb-1">Quản lý nơi lưu trú</h1>
-          <p className="text-xs text-gray-600 mb-4">
-            Quản lý thông tin và đặt chỗ của nơi lưu trú của bạn
-          </p>
+        <main className="flex-1">
+          <nav
+            className="flex border-b-2 border-gray-200 mb-5"
+            role="tablist"
+            aria-label="Hotel Owner Sections"
+          >
+            <button
+              className={`px-7 py-3 font-semibold text-base text-gray-600 border-b-2 ${
+                activeTab === "hoUploadHotel"
+                  ? "text-green-800 border-green-800"
+                  : "border-transparent"
+              } hover:text-green-700 transition-colors`}
+              role="tab"
+              aria-selected={activeTab === "hoUploadHotel"}
+              aria-controls="hoUploadHotel"
+              onClick={() => handleTabChange("hoUploadHotel")}
+            >
+              Tải lên khách sạn
+            </button>
+            <button
+              className={`px-7 py-3 font-semibold text-base text-gray-600 border-b-2 ${
+                activeTab === "hoRooms"
+                  ? "text-green-800 border-green-800"
+                  : "border-transparent"
+              } hover:text-green-700 transition-colors`}
+              role="tab"
+              aria-selected={activeTab === "hoRooms"}
+              aria-controls="hoRooms"
+              onClick={() => handleTabChange("hoRooms")}
+            >
+              Thông tin phòng
+            </button>
+            <button
+              className={`px-7 py-3 font-semibold text-base text-gray-600 border-b-2 ${
+                activeTab === "hoBookings"
+                  ? "text-green-800 border-green-800"
+                  : "border-transparent"
+              } hover:text-green-700 transition-colors`}
+              role="tab"
+              aria-selected={activeTab === "hoBookings"}
+              aria-controls="hoBookings"
+              onClick={() => handleTabChange("hoBookings")}
+            >
+              Đơn đặt phòng
+            </button>
+            <button
+              className={`px-7 py-3 font-semibold text-base text-gray-600 border-b-2 ${
+                activeTab === "hoReports"
+                  ? "text-green-800 border-green-800"
+                  : "border-transparent"
+              } hover:text-green-700 transition-colors`}
+              role="tab"
+              aria-selected={activeTab === "hoReports"}
+              aria-controls="hoReports"
+              onClick={() => handleTabChange("hoReports")}
+            >
+              Báo cáo
+            </button>
+          </nav>
 
-          {/* Tabs */}
-          <div className="border-b border-gray-200 mb-6">
-            <nav className="-mb-px flex space-x-8">
-              <button
-                onClick={() => handleTabChange("hoUploadHotel")}
-                className={`${
-                  activeTab === "hoUploadHotel"
-                    ? "border-booking-button text-booking-button"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
-              >
-                Thông tin khách sạn
-              </button>
-              <button
-                onClick={() => handleTabChange("hoRooms")}
-                className={`${
-                  activeTab === "hoRooms"
-                    ? "border-booking-button text-booking-button"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
-              >
-                Phòng
-              </button>
-              <button
-                onClick={() => handleTabChange("hoBookings")}
-                className={`${
-                  activeTab === "hoBookings"
-                    ? "border-booking-button text-booking-button"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
-              >
-                Đặt chỗ
-              </button>
-              <button
-                onClick={() => handleTabChange("hoReports")}
-                className={`${
-                  activeTab === "hoReports"
-                    ? "border-booking-button text-booking-button"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
-              >
-                Báo cáo
-              </button>
-            </nav>
-          </div>
-
-          {/* Tab content */}
-          {activeTab === "hoUploadHotel" && (
-            <div>
-              {showWelcome ? (
-                <div className="text-center py-12">
-                  <h2 className="text-2xl font-bold mb-4">
-                    Chào mừng đến với quản lý khách sạn
-                  </h2>
-                  <p className="text-gray-600 mb-8">
-                    Bắt đầu bằng cách thêm thông tin khách sạn của bạn
-                  </p>
-                  <button
-                    onClick={startHotelSetup}
-                    className="bg-booking-button text-white px-6 py-3 rounded-lg font-semibold hover:bg-booking-button-hover"
-                  >
-                    Bắt đầu
-                  </button>
-                </div>
-              ) : (
-                <div>
-                  {isAddingHotel ? (
-                    <div className="space-y-6">
-                      <h2 className="text-lg font-semibold">
-                        {editingHotelIndex === -1
-                          ? "Thêm khách sạn mới"
-                          : "Chỉnh sửa thông tin khách sạn"}
-                      </h2>
-                      {/* Hotel form fields */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Tên khách sạn
-                          </label>
-                          <input
-                            type="text"
-                            value={hotelForm.hotelName}
-                            onChange={(e) =>
-                              setHotelForm({
-                                ...hotelForm,
-                                hotelName: e.target.value,
-                              })
-                            }
-                            className="w-full border rounded-lg px-3 py-2"
-                          />
-                        </div>
-                        {/* Add more form fields here */}
-                      </div>
-                      <div className="flex justify-end space-x-4">
-                        <button
-                          onClick={() => setIsAddingHotel(false)}
-                          className="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-50"
-                        >
-                          Hủy
-                        </button>
-                        <button
-                          onClick={() => {
-                            // Handle save
-                            setIsAddingHotel(false);
-                          }}
-                          className="px-4 py-2 bg-booking-button text-white rounded-lg hover:bg-booking-button-hover"
-                        >
-                          Lưu
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="flex justify-between items-center mb-6">
-                        <h2 className="text-lg font-semibold">
-                          Danh sách khách sạn
-                        </h2>
-                        <button
-                          onClick={openHotelForm}
-                          className="px-4 py-2 bg-booking-button text-white rounded-lg hover:bg-booking-button-hover"
-                        >
-                          Thêm khách sạn
-                        </button>
-                      </div>
-                      {hotels.length === 0 ? (
-                        <div className="text-center py-12 text-gray-500">
-                          Chưa có khách sạn nào được thêm
-                        </div>
-                      ) : (
-                        <div className="space-y-4">
-                          {hotels.map((hotel, index) => (
-                            <div
-                              key={index}
-                              className="border rounded-lg p-4 flex justify-between items-center"
-                            >
-                              <div>
-                                <h3 className="font-semibold">
-                                  {hotel.hotelName}
-                                </h3>
-                                <p className="text-sm text-gray-600">
-                                  {hotel.address}
-                                </p>
-                              </div>
-                              <button
-                                onClick={() => openHotelFormForEdit(index)}
-                                className="text-booking-button hover:underline"
-                              >
-                                Chỉnh sửa
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeTab === "hoRooms" && (
-            <div>
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-lg font-semibold">Quản lý phòng</h2>
+          <div
+            id="hoUploadHotel"
+            className={`tab-content ${
+              activeTab === "hoUploadHotel" ? "block" : "hidden"
+            } animate-fadeIn`}
+            role="tabpanel"
+            aria-labelledby="tab-hoUploadHotel"
+          >
+            {showWelcome ? (
+              <div className="text-center mt-12 p-6 border-2 border-dashed border-green-800 rounded-lg text-green-800">
+                <h2 className="text-xl font-bold mb-4">
+                  Chào mừng! Hãy thiết lập hồ sơ cho khách sạn hoặc khu nghỉ
+                  dưỡng của bạn.
+                </h2>
+                <p className="mb-4">
+                  Để bắt đầu, vui lòng tải lên thông tin về khách sạn hoặc khu
+                  nghỉ dưỡng của bạn, bao gồm vị trí và chi tiết phòng.
+                </p>
                 <button
-                  onClick={() => setIsRoomModalOpen(true)}
-                  className="px-4 py-2 bg-booking-button text-white rounded-lg hover:bg-booking-button-hover"
+                  onClick={startHotelSetup}
+                  className="bg-green-800 text-white font-bold text-base px-6 py-3 rounded-lg hover:bg-green-900 transition-colors"
                 >
-                  Thêm phòng
+                  Bắt đầu
                 </button>
               </div>
-              <div className="space-y-4">
-                {rooms.map((room, index) => (
-                  <div
-                    key={index}
-                    className="border rounded-lg p-4 flex justify-between items-center"
-                  >
-                    <div>
-                      <h3 className="font-semibold">
-                        Phòng {room.roomNumber} - {room.roomType}
-                      </h3>
-                      <p className="text-sm text-gray-600">
-                        {room.beds} giường - ${room.price}/đêm
-                      </p>
+            ) : isAddingHotel ? (
+              // Form phẳng thay thế modal
+              <div className="bg-white p-6 rounded-lg shadow-md">
+                <h3 className="text-lg font-bold mb-4">
+                  {editingHotelIndex >= 0
+                    ? `Edit Hotel ${hotels[editingHotelIndex].hotelName}`
+                    : "Add New Hotel"}
+                </h3>
+                <form onSubmit={handleHotelFormSubmit}>
+                  <fieldset className="mb-4">
+                    <legend className="font-bold text-base mb-2">
+                      Basic Information
+                    </legend>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="hotelName"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Hotel Name <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="hotelName"
+                        name="hotelName"
+                        value={hotelForm.hotelName}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            hotelName: e.target.value,
+                          })
+                        }
+                        required
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
                     </div>
-                    <button
-                      onClick={() => setEditingRoomIndex(index)}
-                      className="text-booking-button hover:underline"
+                    <div className="mb-4">
+                      <label
+                        htmlFor="description"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Description
+                      </label>
+                      <textarea
+                        id="description"
+                        name="description"
+                        rows={4}
+                        value={hotelForm.description}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            description: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none resize-y min-h-[80px] transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="starRating"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Star Rating
+                      </label>
+                      <select
+                        id="starRating"
+                        name="starRating"
+                        value={hotelForm.starRating}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            starRating: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      >
+                        <option value="">Select rating</option>
+                        <option value="1">1 Star</option>
+                        <option value="2">2 Stars</option>
+                        <option value="3">3 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="5">5 Stars</option>
+                      </select>
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="hotelType"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Type
+                      </label>
+                      <select
+                        id="hotelType"
+                        name="hotelType"
+                        value={hotelForm.hotelType}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            hotelType: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      >
+                        <option value="">Select type</option>
+                        <option value="Hotel">Hotel</option>
+                        <option value="Resort">Resort</option>
+                        <option value="Guesthouse">Guesthouse</option>
+                      </select>
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="mb-4">
+                    <legend className="font-bold text-base mb-2">
+                      Location
+                    </legend>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="address"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Address
+                      </label>
+                      <input
+                        type="text"
+                        id="address"
+                        name="address"
+                        value={hotelForm.address}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            address: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="city"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        City
+                      </label>
+                      <input
+                        type="text"
+                        id="city"
+                        name="city"
+                        value={hotelForm.city}
+                        onChange={(e) =>
+                          setHotelForm({ ...hotelForm, city: e.target.value })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="country"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Country
+                      </label>
+                      <input
+                        type="text"
+                        id="country"
+                        name="country"
+                        value={hotelForm.country}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            country: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="zipCode"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        ZIP Code
+                      </label>
+                      <input
+                        type="text"
+                        id="zipCode"
+                        name="zipCode"
+                        value={hotelForm.zipCode}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            zipCode: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div
+                      className="w-full h-64 bg-green-100 rounded-lg flex items-center justify-center text-green-800 font-bold text-base mb-4"
+                      aria-label="Map Location Placeholder"
                     >
-                      Chỉnh sửa
+                      [Map Integration Placeholder]
+                      <br />
+                      Pin location of your hotel here
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="mb-4">
+                    <legend className="font-bold text-base mb-2">
+                      Contact Details
+                    </legend>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="phone"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Phone Number
+                      </label>
+                      <input
+                        type="text"
+                        id="phone"
+                        name="phone"
+                        value={hotelForm.phone}
+                        onChange={(e) =>
+                          setHotelForm({ ...hotelForm, phone: e.target.value })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="email"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value={hotelForm.email}
+                        onChange={(e) =>
+                          setHotelForm({ ...hotelForm, email: e.target.value })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="website"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Website
+                      </label>
+                      <input
+                        type="url"
+                        id="website"
+                        name="website"
+                        placeholder="https://example.com"
+                        value={hotelForm.website}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            website: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="socialMedia"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Social Media Links
+                      </label>
+                      <input
+                        type="text"
+                        id="socialMedia"
+                        name="socialMedia"
+                        placeholder="Facebook, Instagram, Twitter URLs"
+                        value={hotelForm.socialMedia}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            socialMedia: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="mb-4">
+                    <legend className="font-bold text-base mb-2">
+                      Amenities
+                    </legend>
+                    <div className="flex flex-wrap gap-3">
+                      {[
+                        "Wi-Fi",
+                        "Pool",
+                        "Parking",
+                        "Breakfast",
+                        "Gym",
+                        "Spa",
+                        "Pets Allowed",
+                      ].map((amenity) => (
+                        <label
+                          key={amenity}
+                          className="flex items-center cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            name="amenities"
+                            value={amenity}
+                            checked={hotelForm.amenities.includes(amenity)}
+                            onChange={() => handleAmenityChange(amenity)}
+                            className="mr-2"
+                          />
+                          {amenity}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="mb-4">
+                    <legend className="font-bold text-base mb-2">
+                      Policies
+                    </legend>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="checkinTime"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Check-in Time
+                      </label>
+                      <input
+                        type="text"
+                        id="checkinTime"
+                        name="checkinTime"
+                        placeholder="e.g., 2:00 PM"
+                        value={hotelForm.checkinTime}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            checkinTime: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="checkoutTime"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Check-out Time
+                      </label>
+                      <input
+                        type="text"
+                        id="checkoutTime"
+                        name="checkoutTime"
+                        placeholder="e.g., 11:00 AM"
+                        value={hotelForm.checkoutTime}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            checkoutTime: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="cancellationPolicy"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        Cancellation Policy
+                      </label>
+                      <textarea
+                        id="cancellationPolicy"
+                        name="cancellationPolicy"
+                        rows={3}
+                        placeholder="e.g., Full refund 48hrs before check-in"
+                        value={hotelForm.cancellationPolicy}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            cancellationPolicy: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none resize-y min-h-[80px] transition-colors"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="houseRules"
+                        className="block font-semibold text-sm text-gray-700 mb-1"
+                      >
+                        House Rules
+                      </label>
+                      <textarea
+                        id="houseRules"
+                        name="houseRules"
+                        rows={3}
+                        placeholder="e.g., No smoking, No pets"
+                        value={hotelForm.houseRules}
+                        onChange={(e) =>
+                          setHotelForm({
+                            ...hotelForm,
+                            houseRules: e.target.value,
+                          })
+                        }
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none resize-y min-h-[80px] transition-colors"
+                      />
+                    </div>
+                  </fieldset>
+
+                  <div className="flex space-x-3">
+                    <button
+                      type="submit"
+                      className="px-5 py-3 bg-green-800 text-white font-bold text-base rounded-md shadow-md hover:bg-green-900 transition-colors"
+                    >
+                      Save and Continue
+                    </button>
+                    <button
+                      type="button"
+                      onClick={closeHotelForm}
+                      className="px-5 py-3 bg-gray-500 text-white font-bold text-base rounded-md hover:bg-gray-600 transition-colors"
+                    >
+                      Cancel
                     </button>
                   </div>
-                ))}
+                </form>
               </div>
-            </div>
-          )}
+            ) : (
+              <>
+                <h2 className="text-xl font-bold mb-4">
+                  Thông tin khách sạn/khu nghỉ dưỡng
+                </h2>
+                <button
+                  onClick={openHotelForm}
+                  className="mb-4 px-5 py-3 bg-green-800 text-white font-bold text-base rounded-md hover:bg-green-900 transition-colors"
+                >
+                  Thêm khách sạn mới
+                </button>
+                <table className="w-full border-collapse mb-8 text-sm">
+                  <thead>
+                    <tr>
+                      <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                        Tên khách sạn
+                      </th>
+                      <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                        Loại
+                      </th>
+                      <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                        Xếp hạng sao
+                      </th>
+                      <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                        Thành phố
+                      </th>
+                      <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                        Hành động
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {hotels.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="text-center p-3 text-gray-600"
+                        >
+                          Chưa có khách sạn nào được thêm.
+                        </td>
+                      </tr>
+                    ) : (
+                      hotels.map((hotel, index) => (
+                        <tr
+                          key={index}
+                          className={
+                            index % 2 === 0 ? "bg-gray-50" : "bg-white"
+                          }
+                        >
+                          <td className="border-2 border-gray-300 p-3">
+                            {hotel.hotelName}
+                          </td>
+                          <td className="border-2 border-gray-300 p-3">
+                            {hotel.hotelType || "N/A"}
+                          </td>
+                          <td className="border-2 border-gray-300 p-3">
+                            {hotel.starRating || "N/A"}
+                          </td>
+                          <td className="border-2 border-gray-300 p-3">
+                            {hotel.city || "N/A"}
+                          </td>
+                          <td className="border-2 border-gray-300 p-3">
+                            <button
+                              onClick={() => openHotelFormForEdit(index)}
+                              className="px-3 py-1.5 bg-green-700 text-white font-semibold text-sm rounded-md mr-2 hover:bg-green-800 transition-colors"
+                            >
+                              Sửa
+                            </button>
+                            <button
+                              onClick={() => handleHotelDelete(index)}
+                              className="px-3 py-1.5 bg-red-600 text-white font-semibold text-sm rounded-md hover:bg-red-700 transition-colors"
+                            >
+                              Xóa
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </>
+            )}
+          </div>
 
-          {activeTab === "hoBookings" && (
-            <div>
-              <h2 className="text-lg font-semibold mb-6">Quản lý đặt chỗ</h2>
-              <div className="space-y-4">
-                {hoBookings.map((booking) => (
-                  <div key={booking.id} className="border rounded-lg p-4">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="font-semibold text-sm">
-                          {booking.guestName}
-                        </h3>
-                        <p className="text-xs text-gray-600">
-                          Phòng {booking.roomNumber}
-                        </p>
-                      </div>
-                      <span
-                        className={`text-xs font-semibold px-2 py-1 rounded ${
-                          booking.status === "Confirmed"
-                            ? "bg-green-100 text-green-800"
-                            : booking.status === "Checked-In"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-gray-100 text-gray-800"
-                        }`}
+          <div
+            id="hoRooms"
+            className={`tab-content ${
+              activeTab === "hoRooms" ? "block" : "hidden"
+            } animate-fadeIn`}
+            role="tabpanel"
+            aria-labelledby="tab-hoRooms"
+          >
+            <h2 className="text-xl font-bold mb-4">Quản lý thông tin phòng</h2>
+            <button
+              onClick={openRoomModal}
+              className="mb-4 px-5 py-3 bg-green-800 text-white font-bold text-base rounded-md shadow-md hover:bg-green-900 transition-colors"
+            >
+              Thêm phòng mới
+            </button>
+            <table className="w-full border-collapse mb-8 text-sm">
+              <thead>
+                <tr>
+                  <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                    Số phòng
+                  </th>
+                  <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                    Loại
+                  </th>
+                  <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                    Số giường
+                  </th>
+                  <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                    Giá / đêm
+                  </th>
+                  <th className="border-2 border-gray-300 p-3 text-left bg-gray-100 font-bold">
+                    Hành động
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rooms.map((room, index) => (
+                  <tr
+                    key={index}
+                    className={index % 2 === 0 ? "bg-gray-50" : "bg-white"}
+                  >
+                    <td className="border-2 border-gray-300 p-3">
+                      {room.roomNumber}
+                    </td>
+                    <td className="border-2 border-gray-300 p-3">
+                      {room.roomType}
+                    </td>
+                    <td className="border-2 border-gray-300 p-3">
+                      {room.beds}
+                    </td>
+                    <td className="border-2 border-gray-300 p-3">
+                      ${room.price.toFixed(2)}
+                    </td>
+                    <td className="border-2 border-gray-300 p-3">
+                      <button
+                        onClick={() => openRoomModalForEdit(index)}
+                        className="px-3 py-1.5 bg-green-700 text-white font-semibold text-sm rounded-md mr-2 hover:bg-green-800 transition-colors"
                       >
-                        {booking.status}
-                      </span>
-                    </div>
-                    <div className="mt-2 text-xs text-gray-600">
-                      <p>Check-in: {booking.checkIn}</p>
-                      <p>Check-out: {booking.checkOut}</p>
-                    </div>
-                  </div>
+                        Sửa
+                      </button>
+                      <button
+                        onClick={() => handleRoomDelete(index)}
+                        className="px-3 py-1.5 bg-red-600 text-white font-semibold text-sm rounded-md hover:bg-red-700 transition-colors"
+                      >
+                        Xóa
+                      </button>
+                    </td>
+                  </tr>
                 ))}
-              </div>
-            </div>
-          )}
+              </tbody>
+            </table>
 
-          {activeTab === "hoReports" && (
-            <div>
-              <h2 className="text-lg font-semibold mb-6">Báo cáo</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="border rounded-lg p-4">
-                  <h3 className="font-semibold mb-2">Doanh thu</h3>
-                  <p className="text-2xl font-bold text-green-600">$12,500</p>
-                  <p className="text-sm text-gray-600">Tháng này</p>
-                </div>
-                <div className="border rounded-lg p-4">
-                  <h3 className="font-semibold mb-2">Tỷ lệ lấp đầy</h3>
-                  <p className="text-2xl font-bold text-blue-600">85%</p>
-                  <p className="text-sm text-gray-600">Tháng này</p>
+            {isRoomModalOpen && (
+              <div
+                className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="roomModalTitle"
+                onClick={closeRoomModal}
+              >
+                <div
+                  className="bg-white max-w-md w-full p-6 rounded-xl relative"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <h3 id="roomModalTitle" className="text-lg font-bold mb-4">
+                    {editingRoomIndex >= 0
+                      ? `Edit Room ${rooms[editingRoomIndex].roomNumber}`
+                      : "Add New Room"}
+                  </h3>
+                  <form onSubmit={handleRoomFormSubmit}>
+                    <div className="mb-5">
+                      <label
+                        htmlFor="roomNumber"
+                        className="block font-semibold text-sm text-gray-700 mb-1.5"
+                      >
+                        Room Number
+                      </label>
+                      <input
+                        type="text"
+                        id="roomNumber"
+                        name="roomNumber"
+                        value={roomForm.roomNumber}
+                        onChange={(e) =>
+                          setRoomForm({
+                            ...roomForm,
+                            roomNumber: e.target.value,
+                          })
+                        }
+                        required
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-5">
+                      <label
+                        htmlFor="roomType"
+                        className="block font-semibold text-sm text-gray-700 mb-1.5"
+                      >
+                        Room Type
+                      </label>
+                      <select
+                        id="roomType"
+                        name="roomType"
+                        value={roomForm.roomType}
+                        onChange={(e) =>
+                          setRoomForm({ ...roomForm, roomType: e.target.value })
+                        }
+                        required
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      >
+                        <option value="" disabled>
+                          Select type
+                        </option>
+                        <option value="Single">Single</option>
+                        <option value="Double">Double</option>
+                        <option value="Suite">Suite</option>
+                        <option value="Deluxe">Deluxe</option>
+                      </select>
+                    </div>
+                    <div className="mb-5">
+                      <label
+                        htmlFor="roomBeds"
+                        className="block font-semibold text-sm text-gray-700 mb-1.5"
+                      >
+                        Beds
+                      </label>
+                      <input
+                        type="number"
+                        id="roomBeds"
+                        name="roomBeds"
+                        value={roomForm.beds}
+                        onChange={(e) =>
+                          setRoomForm({ ...roomForm, beds: e.target.value })
+                        }
+                        min="1"
+                        required
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="mb-5">
+                      <label
+                        htmlFor="roomPrice"
+                        className="block font-semibold text-sm text-gray-700 mb-1.5"
+                      >
+                        Price per Night ($)
+                      </label>
+                      <input
+                        type="number"
+                        id="roomPrice"
+                        name="roomPrice"
+                        value={roomForm.price}
+                        onChange={(e) =>
+                          setRoomForm({ ...roomForm, price: e.target.value })
+                        }
+                        min="1"
+                        step="0.01"
+                        required
+                        className="w-full p-2.5 text-base border-2 border-gray-300 rounded-md focus:border-green-800 focus:shadow-md focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="flex space-x-3">
+                      <button
+                        type="submit"
+                        className="px-5 py-3 bg-green-800 text-white font-bold text-base rounded-md shadow-md hover:bg-green-900 transition-colors"
+                      >
+                        {editingRoomIndex >= 0 ? "Save Changes" : "Add Room"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={closeRoomModal}
+                        className="px-5 py-3 bg-gray-500 text-white font-bold text-base rounded-md hover:bg-gray-600 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
                 </div>
               </div>
+            )}
+          </div>
+
+          <div
+            id="hoBookings"
+            className={`tab-content ${
+              activeTab === "hoBookings" ? "block" : "hidden"
+            } animate-fadeIn`}
+            role="tabpanel"
+            aria-labelledby="tab-hoBookings"
+          >
+            <h2 className="text-xl font-bold mb-4">Manage Booking Orders</h2>
+            <div className="max-w-4xl">
+              {hoBookings.map((booking) => (
+                <div
+                  key={booking.id}
+                  className="bg-gray-50 border-2 border-gray-300 rounded-lg p-4 mb-4"
+                >
+                  <div className="font-bold text-base text-green-800 mb-2">
+                    Booking ID: {booking.id} - {booking.guestName}
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    Room: {booking.roomNumber}
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    Check-in: {booking.checkIn}
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    Check-out: {booking.checkOut}
+                  </div>
+                  <div className="mt-2 font-semibold text-green-700">
+                    {booking.status}
+                  </div>
+                </div>
+              ))}
             </div>
-          )}
-        </section>
+          </div>
+
+          <div
+            id="hoReports"
+            className={`tab-content ${
+              activeTab === "hoReports" ? "block" : "hidden"
+            } animate-fadeIn`}
+            role="tabpanel"
+            aria-labelledby="tab-hoReports"
+          >
+            <h2 className="text-xl font-bold mb-4">
+              Revenue and Booking Reports
+            </h2>
+            <div
+              className="w-full h-64 bg-gradient-to-r from-green-700 to-green-800 rounded-lg flex items-center justify-center text-white text-lg mb-5"
+              aria-label="Revenue over last 12 months chart"
+            >
+              Revenue Chart Placeholder
+            </div>
+            <div
+              className="w-full h-64 bg-gradient-to-r from-green-700 to-green-800 rounded-lg flex items-center justify-center text-white text-lg mb-5"
+              aria-label="Booking count over last 12 months chart"
+            >
+              Booking Count Chart Placeholder
+            </div>
+          </div>
+        </main>
       </div>
     </div>
   );
