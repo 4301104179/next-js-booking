@@ -5,29 +5,31 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { auth } from "../../utils/firebase";
-import { signOut, onAuthStateChanged } from "firebase/auth";
+import { signOut } from "firebase/auth";
+import { useAuth } from "@/app/context/AuthContext";
 
 // Định nghĩa kiểu dữ liệu cho user từ Firebase
-interface FirebaseUser {
-  displayName?: string | null | undefined; // Thêm undefined nếu cần
-  photoURL?: string | null | undefined; // Thêm undefined nếu cần
-}
+// interface FirebaseUser {
+//   displayName?: string | null | undefined; // Thêm undefined nếu cần
+//   photoURL?: string | null | undefined; // Thêm undefined nếu cần
+// }
 
 const UserDropdown: React.FC = () => {
-  const [user, setUser] = useState<FirebaseUser | null>(null);
+  // const [user, setUser] = useState<FirebaseUser | null>(null);
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const router = useRouter();
   const pathname = usePathname();
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const { user, loading } = useAuth();
   console.log("pathname", pathname);
 
   // Theo dõi trạng thái đăng nhập của user
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsubscribe();
-  }, []);
+  // useEffect(() => {
+  //   const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+  //     setUser(currentUser);
+  //   });
+  //   return () => unsubscribe();
+  // }, []);
 
   // Đóng dropdown khi click bên ngoài
   useEffect(() => {
@@ -53,6 +55,17 @@ const UserDropdown: React.FC = () => {
       console.error("Error signing out:", err);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center space-x-4 text-sm font-normal">
+        <span>VNĐ</span>
+        <div className="bg-white text-booking-blue rounded px-3 py-1.5 font-semibold">
+          Loading...
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return (
