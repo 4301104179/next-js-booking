@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Logo from "../assets/logo-booking.png";
 import LogoWeb from "../assets/logo-booking.png";
 import LogoMobile from "../assets/logo-mobile.png";
 // import { auth, googleProvider, facebookProvider } from '@/lib/firebase';
