@@ -152,163 +152,53 @@ const Profile = () => {
       placeholder: "Nhập địa chỉ",
     },
   ];
-  return (
-    <div className="bg-white font-sans text-gray-900">
-      <Header />
-      <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-6">
-        {/* Left menu */}
-        <nav
-          className="w-full md:w-72 bg-white rounded-lg border border-gray-200 shadow-sm"
-          aria-label="Sidebar"
-        >
-          <ul className="divide-y divide-gray-200">
-            <li>
-              <Link
-                href="/profile"
-                className="flex items-center gap-3 px-4 py-3 text-sm text-green-700 bg-green-50 rounded-lg"
-              >
-                <i className="fas fa-search text-xs"></i>
-                Thông tin cá nhân
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/profile/hotel-owner"
-                className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
-              >
-                <i className="fas fa-lock text-xs"></i>
-                Quản lý nơi lưu trú
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/profile/guest-user"
-                className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
-              >
-                <i className="fas fa-user-friends text-xs"></i>
-                Quản lý thông tin thuê
-              </Link>
-            </li>
-          </ul>
-        </nav>
-        {/* Right content */}
-        <section className="flex-1">
-          <h1 className="text-xl font-extrabold mb-1">Thông tin cá nhân</h1>
-          <p className="text-xs text-gray-600 mb-4">
-            Cập nhật thông tin của bạn và tìm hiểu các thông tin này được sử
-            dụng ra sao.
-          </p>
-
-          <div className="border-t border-gray-200 divide-y divide-gray-200">
-            {fields.map((field) => (
-              <div
-                key={field.key}
-                className="flex flex-col md:flex-row md:items-start py-3"
-              >
-                <div className="w-28 text-sm text-gray-700">{field.label}</div>
-                <div className="flex-1 md:pl-4 md:pr-4 text-xs text-gray-600">
-                  {editingField === field.key ? (
-                    <input
-                      ref={inputRefs[field.key as keyof typeof inputRefs]}
-                      type="text"
-                      value={formData[field.key as keyof typeof formData]}
-                      onChange={(e) =>
-                        handleInputChange(field.key, e.target.value)
-                      }
-                      className="text-xs text-gray-600 bg-transparent outline-none"
-                      placeholder={field.placeholder}
-                    />
-                  ) : (
-                    <>
-                      <div
-                        className={
-                          field.value ? "text-gray-600" : "text-gray-400"
-                        }
-                      >
-                        {field.value || field.placeholder}
-                      </div>
-                      {field.extra}
-                    </>
-                  )}
-                </div>
-                <div>
-                  {editingField === field.key ? (
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() => handleSaveClick(field.key)}
-                        className="text-green-600 hover:text-green-700"
-                      >
-                        {/* <i className="fas fa-check"></i> */}
-                        <FontAwesomeIcon icon={faCheck} />
-                      </button>
-                      <button
-                        onClick={() => handleCancelClick(field.key)}
-                        className="text-red-600 hover:text-red-700"
-                      >
-                        {/* <i className="fas fa-times"></i> */}
-                        <FontAwesomeIcon icon={faTimes} />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => handleEditClick(field.key)}
-                      className="text-xs text-green-600 hover:underline"
-                    >
-                      Chỉnh sửa
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-        Add commentMore actions
-      </div>
-    </div>
-  );
-};
 //   return (
-//     <div className="bg-white text-gray-900 min-h-screen">
+//     <div className="bg-white font-sans text-gray-900">
 //       <Header />
 //       <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-6">
+//         {/* Left menu */}
 //         <nav
 //           className="w-full md:w-72 bg-white rounded-lg border border-gray-200 shadow-sm"
-//           aria-label="Main"
+//           aria-label="Sidebar"
 //         >
 //           <ul className="divide-y divide-gray-200">
 //             <li>
 //               <Link
-//                 href="/dashboard"
+//                 href="/profile"
 //                 className="flex items-center gap-3 px-4 py-3 text-sm text-green-700 bg-green-50 rounded-lg"
 //               >
-//                 <i className="fas fa-search text-xs"></i> Thông tin cá nhân
+//                 <i className="fas fa-search text-xs"></i>
+//                 Thông tin cá nhân
 //               </Link>
 //             </li>
 //             <li>
 //               <Link
-//                 href="/dashboard/hotel-owner"
+//                 href="/profile/hotel-owner"
 //                 className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
 //               >
-//                 <i className="fas fa-hotel text-xs"></i> Quản lý nơi lưu trú
+//                 <i className="fas fa-lock text-xs"></i>
+//                 Quản lý nơi lưu trú
 //               </Link>
 //             </li>
 //             <li>
 //               <Link
-//                 href="/dashboard/guest-user"
+//                 href="/profile/guest-user"
 //                 className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
 //               >
-//                 <i className="fas fa-suitcase text-xs"></i> Quản lý thông tin
-//                 thuê
+//                 <i className="fas fa-user-friends text-xs"></i>
+//                 Quản lý thông tin thuê
 //               </Link>
 //             </li>
 //           </ul>
 //         </nav>
+//         {/* Right content */}
 //         <section className="flex-1">
-//           <h1 className="text-xl font-bold mb-1">Thông tin cá nhân</h1>
+//           <h1 className="text-xl font-extrabold mb-1">Thông tin cá nhân</h1>
 //           <p className="text-xs text-gray-600 mb-4">
 //             Cập nhật thông tin của bạn và tìm hiểu các thông tin này được sử
 //             dụng ra sao.
 //           </p>
+
 //           <div className="border-t border-gray-200 divide-y divide-gray-200">
 //             {fields.map((field) => (
 //               <div
@@ -316,7 +206,7 @@ const Profile = () => {
 //                 className="flex flex-col md:flex-row md:items-start py-3"
 //               >
 //                 <div className="w-28 text-sm text-gray-700">{field.label}</div>
-//                 <div className="flex-1 text-xs md:pl-4 md:pr-4">
+//                 <div className="flex-1 md:pl-4 md:pr-4 text-xs text-gray-600">
 //                   {editingField === field.key ? (
 //                     <input
 //                       ref={inputRefs[field.key as keyof typeof inputRefs]}
@@ -325,20 +215,17 @@ const Profile = () => {
 //                       onChange={(e) =>
 //                         handleInputChange(field.key, e.target.value)
 //                       }
-//                       className="w-full p-1 text-xs text-gray-600 border-b border-gray-300 focus:border-green-600 outline-none"
+//                       className="text-xs text-gray-600 bg-transparent outline-none"
 //                       placeholder={field.placeholder}
 //                     />
 //                   ) : (
 //                     <>
 //                       <div
 //                         className={
-//                           formData[field.key as keyof typeof formData]
-//                             ? "text-gray-600"
-//                             : "text-gray-400"
+//                           field.value ? "text-gray-600" : "text-gray-400"
 //                         }
 //                       >
-//                         {formData[field.key as keyof typeof formData] ||
-//                           field.placeholder}
+//                         {field.value || field.placeholder}
 //                       </div>
 //                       {field.extra}
 //                     </>
@@ -350,15 +237,15 @@ const Profile = () => {
 //                       <button
 //                         onClick={() => handleSaveClick(field.key)}
 //                         className="text-green-600 hover:text-green-700"
-//                         aria-label={`Save ${field.label}`}
 //                       >
+//                         {/* <i className="fas fa-check"></i> */}
 //                         <FontAwesomeIcon icon={faCheck} />
 //                       </button>
 //                       <button
 //                         onClick={() => handleCancelClick(field.key)}
 //                         className="text-red-600 hover:text-red-700"
-//                         aria-label={`Cancel ${field.label}`}
 //                       >
+//                         {/* <i className="fas fa-times"></i> */}
 //                         <FontAwesomeIcon icon={faTimes} />
 //                       </button>
 //                     </div>
@@ -366,7 +253,6 @@ const Profile = () => {
 //                     <button
 //                       onClick={() => handleEditClick(field.key)}
 //                       className="text-xs text-green-600 hover:underline"
-//                       aria-label={`Edit ${field.label}`}
 //                     >
 //                       Chỉnh sửa
 //                     </button>
@@ -376,9 +262,123 @@ const Profile = () => {
 //             ))}
 //           </div>
 //         </section>
+//         Add commentMore actions
 //       </div>
 //     </div>
 //   );
 // };
+  return (
+    <div className="bg-white text-gray-900 min-h-screen">
+      <Header />
+      <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-6">
+        <nav
+          className="w-full md:w-72 bg-white rounded-lg border border-gray-200 shadow-sm"
+          aria-label="Main"
+        >
+          <ul className="divide-y divide-gray-200">
+            <li>
+              <Link
+                href="/profile"
+                className="flex items-center gap-3 px-4 py-3 text-sm text-green-700 bg-green-50 rounded-lg"
+              >
+                <i className="fas fa-search text-xs"></i> Thông tin cá nhân
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/profile/hotel-owner"
+                className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
+              >
+                <i className="fas fa-hotel text-xs"></i> Quản lý nơi lưu trú
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/profile/guest-user"
+                className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
+              >
+                <i className="fas fa-suitcase text-xs"></i> Quản lý thông tin
+                thuê
+              </Link>
+            </li>
+          </ul>
+        </nav>
+        <section className="flex-1">
+          <h1 className="text-xl font-bold mb-1">Thông tin cá nhân</h1>
+          <p className="text-xs text-gray-600 mb-4">
+            Cập nhật thông tin của bạn và tìm hiểu các thông tin này được sử
+            dụng ra sao.
+          </p>
+          <div className="border-t border-gray-200 divide-y divide-gray-200">
+            {fields.map((field) => (
+              <div
+                key={field.key}
+                className="flex flex-col md:flex-row md:items-start py-3"
+              >
+                <div className="w-28 text-sm text-gray-700">{field.label}</div>
+                <div className="flex-1 text-xs md:pl-4 md:pr-4">
+                  {editingField === field.key ? (
+                    <input
+                      ref={inputRefs[field.key as keyof typeof inputRefs]}
+                      type="text"
+                      value={formData[field.key as keyof typeof formData]}
+                      onChange={(e) =>
+                        handleInputChange(field.key, e.target.value)
+                      }
+                      className="w-full p-1 text-xs text-gray-600 border-b border-gray-300 focus:border-green-600 outline-none"
+                      placeholder={field.placeholder}
+                    />
+                  ) : (
+                    <>
+                      <div
+                        className={
+                          formData[field.key as keyof typeof formData]
+                            ? "text-gray-600"
+                            : "text-gray-400"
+                        }
+                      >
+                        {formData[field.key as keyof typeof formData] ||
+                          field.placeholder}
+                      </div>
+                      {field.extra}
+                    </>
+                  )}
+                </div>
+                <div>
+                  {editingField === field.key ? (
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => handleSaveClick(field.key)}
+                        className="text-green-600 hover:text-green-700"
+                        aria-label={`Save ${field.label}`}
+                      >
+                        <FontAwesomeIcon icon={faCheck} />
+                      </button>
+                      <button
+                        onClick={() => handleCancelClick(field.key)}
+                        className="text-red-600 hover:text-red-700"
+                        aria-label={`Cancel ${field.label}`}
+                      >
+                        <FontAwesomeIcon icon={faTimes} />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => handleEditClick(field.key)}
+                      className="text-xs text-green-600 hover:underline"
+                      aria-label={`Edit ${field.label}`}
+                    >
+                      Chỉnh sửa
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
 
 export default Profile;
