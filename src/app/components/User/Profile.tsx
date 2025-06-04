@@ -4,13 +4,14 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import Header from "@/app/components/Header";
-import { auth } from "../../utils/firebase";
-import { onAuthStateChanged, User } from "firebase/auth";
+// import { auth } from "../../utils/firebase";
+// import { onAuthStateChanged, User } from "firebase/auth";
+import { useAuth } from "@/app/context/AuthContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faTimes } from "@fortawesome/free-solid-svg-icons";
 
 const Profile = () => {
-  const [user, setUser] = useState<User | null>(null);
+  // const [user, setUser] = useState<User | null>(null);
   const [editingField, setEditingField] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
@@ -34,29 +35,48 @@ const Profile = () => {
   };
   const router = useRouter();
   const pathname = usePathname();
+  const { user, loading } = useAuth();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser) {
-        router.push(
-          `/login?from=${encodeURIComponent(pathname || "/profile")}`
-        );
-      } else {
-        setUser(currentUser);
-        setFormData({
-          name: currentUser.displayName || "Phạm Minh Tiến",
-          displayName: "",
-          email: currentUser.email || "minhtienfreelancer@gmail.com",
-          phone: "",
-          birthDate: "",
-          nationality: "",
-          gender: "",
-          address: "",
-        });
-      }
-    });
-    return () => unsubscribe();
-  }, [router, pathname]);
+    if (!loading && !user) {
+      router.push(`/login?from=${encodeURIComponent(pathname || "/profile")}`);
+    } else if (user) {
+      // Khởi tạo formData với dữ liệu từ user
+      setFormData({
+        name: user.displayName || "Phạm Minh Tiến",
+        displayName: "",
+        email: user.email || "minhtienfreelancer@gmail.com",
+        phone: "",
+        birthDate: "",
+        nationality: "",
+        gender: "",
+        address: "",
+      });
+    }
+  }, [user, loading, router, pathname]);
+
+  // useEffect(() => {
+  //   const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+  //     if (!currentUser) {
+  //       router.push(
+  //         `/login?from=${encodeURIComponent(pathname || "/profile")}`
+  //       );
+  //     } else {
+  //       setUser(currentUser);
+  //       setFormData({
+  //         name: currentUser.displayName || "Phạm Minh Tiến",
+  //         displayName: "",
+  //         email: currentUser.email || "minhtienfreelancer@gmail.com",
+  //         phone: "",
+  //         birthDate: "",
+  //         nationality: "",
+  //         gender: "",
+  //         address: "",
+  //       });
+  //     }
+  //   });
+  //   return () => unsubscribe();
+  // }, [router, pathname]);
 
   const handleEditClick = (field: string) => {
     setEditingField(field);
@@ -74,7 +94,7 @@ const Profile = () => {
   const handleCancelClick = (field: string) => {
     setFormData((prev) => ({
       ...prev,
-      [field]: user?.[field as keyof User] || "",
+      [field]: user?.[field as keyof typeof user] || "",
     }));
     setEditingField(null);
   };
@@ -83,7 +103,15 @@ const Profile = () => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  if (!user) return <div>Loading...</div>;
+  // if (!user) return <div>Loading...</div>;
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!user) {
+    return null;
+  }
 
   const fields = [
     {

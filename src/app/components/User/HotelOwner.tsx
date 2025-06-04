@@ -1253,8 +1253,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { auth } from "../../utils/firebase";
-import { onAuthStateChanged, User } from "firebase/auth";
+// import { auth } from "../../utils/firebase";
+// import { onAuthStateChanged, User } from "firebase/auth";
+import { useAuth } from "@/app/context/AuthContext";
 import Header from "@/app/components/Header";
 
 // Định nghĩa kiểu dữ liệu
@@ -1302,7 +1303,7 @@ interface Booking {
 }
 
 const HotelOwner = () => {
-  const [user, setUser] = useState<User | null>(null);
+  // const [user, setUser] = useState<User | null>(null);
   const [activeTab, setActiveTab] = useState<
     "hoUploadHotel" | "hoRooms" | "hoBookings" | "hoReports"
   >("hoUploadHotel");
@@ -1362,21 +1363,30 @@ const HotelOwner = () => {
   ]);
   const router = useRouter();
   const pathname = usePathname();
+  const { user, loading } = useAuth();
+
+  // useEffect(() => {
+  //   const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+  //     if (!currentUser) {
+  //       router.push(
+  //         `/login?from=${encodeURIComponent(
+  //           pathname || "/profile/hotel-owner"
+  //         )}`
+  //       );
+  //     } else {
+  //       setUser(currentUser);
+  //     }
+  //   });
+  //   return () => unsubscribe();
+  // }, [router, pathname]);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser) {
-        router.push(
-          `/login?from=${encodeURIComponent(
-            pathname || "/profile/hotel-owner"
-          )}`
-        );
-      } else {
-        setUser(currentUser);
-      }
-    });
-    return () => unsubscribe();
-  }, [router, pathname]);
+    if (!loading && !user) {
+      router.push(
+        `/login?from=${encodeURIComponent(pathname || "/profile/hotel-owner")}`
+      );
+    }
+  }, [user, loading, router, pathname]);
 
   const handleTabChange = (
     tab: "hoUploadHotel" | "hoRooms" | "hoBookings" | "hoReports"
@@ -1545,8 +1555,16 @@ const HotelOwner = () => {
     }
   };
 
-  if (!user) {
+  // if (!user) {
+  //   return <div>Loading...</div>;
+  // }
+
+  if (loading) {
     return <div>Loading...</div>;
+  }
+
+  if (!user) {
+    return null;
   }
 
   return (

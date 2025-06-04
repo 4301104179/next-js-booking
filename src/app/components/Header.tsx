@@ -123,12 +123,6 @@ const Header: React.FC<HeaderProps> = ({ activeTab }) => {
 
           <div className="flex items-center space-x-4">
             <UserDropdown />
-            <button
-              aria-label="Open menu"
-              className="md:hidden text-white text-xl focus:outline-none"
-            >
-              <i className="fas fa-bars"></i>
-            </button>
           </div>
         </nav>
       </div>

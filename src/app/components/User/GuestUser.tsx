@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import Header from "@/app/components/Header";
-import { auth } from "../../utils/firebase";
-import { onAuthStateChanged, User } from "firebase/auth";
+// import { auth } from "../../utils/firebase";
+// import { onAuthStateChanged, User } from "firebase/auth";
+import { useAuth } from "@/app/context/AuthContext";
 
 interface Booking {
   id: string;
@@ -25,7 +26,7 @@ interface VehicleRental {
 }
 
 const GuestUser = () => {
-  const [user, setUser] = useState<User | null>(null);
+  // const [user, setUser] = useState<User | null>(null);
   const [activeTab, setActiveTab] = useState<"guBookings" | "guVehicleRentals">(
     "guBookings"
   );
@@ -65,19 +66,28 @@ const GuestUser = () => {
   ]);
   const router = useRouter();
   const pathname = usePathname();
+  const { user, loading } = useAuth();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser) {
-        router.push(
-          `/login?from=${encodeURIComponent(pathname || "/profile/guest-user")}`
-        );
-      } else {
-        setUser(currentUser);
-      }
-    });
-    return () => unsubscribe();
-  }, [router, pathname]);
+    if (!loading && !user) {
+      router.push(
+        `/login?from=${encodeURIComponent(pathname || "/profile/guest-user")}`
+      );
+    }
+  }, [user, loading, router, pathname]);
+
+  // useEffect(() => {
+  //   const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+  //     if (!currentUser) {
+  //       router.push(
+  //         `/login?from=${encodeURIComponent(pathname || "/profile/guest-user")}`
+  //       );
+  //     } else {
+  //       setUser(currentUser);
+  //     }
+  //   });
+  //   return () => unsubscribe();
+  // }, [router, pathname]);
 
   const handleTabChange = (tab: "guBookings" | "guVehicleRentals") => {
     setActiveTab(tab);
@@ -88,7 +98,15 @@ const GuestUser = () => {
   //   alert("Guest personal information updated! (Demo)");
   // };
 
-  if (!user) return <div>Loading...</div>;
+  // if (!user) return <div>Loading...</div>;
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!user) {
+    return null;
+  }
 
   // return (
   //   <div className="bg-gray-100 text-gray-900 min-h-screen">
@@ -235,6 +253,7 @@ const GuestUser = () => {
   //     </div>
   //   </div>
   // );
+  
   return (
     <div className="bg-gray-100 text-gray-900 min-h-screen">
       <Header />
