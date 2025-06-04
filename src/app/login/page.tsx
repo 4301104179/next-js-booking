@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Logo from "../assets/logo-booking.png";
+import LogoWeb from "../assets/logo-booking.png";
+import LogoMobile from "../assets/logo-mobile.png";
 // import { auth, googleProvider, facebookProvider } from '@/lib/firebase';
 // import { signInWithPopup, onAuthStateChanged } from 'firebase/auth';
 import { auth, googleProvider, facebookProvider } from "../utils/firebase";
@@ -84,14 +86,34 @@ const Login = () => {
       <header className="bg-booking-blue flex items-center justify-between px-4 sm:px-6 md:px-10 h-14">
         <div className="text-white font-semibold text-sm sm:text-base">
           <Link href="/">
-            <Image
+            {/* <Image
               alt="Booking.com logo"
               className="w-full h-12 object-cover"
               src={Logo}
               width={120}
               height={48}
               priority
-            />
+            /> */}
+            {/* Logo for desktop */}
+            <div className="relative hidden md:block">
+              <Image
+                alt="logo"
+                className="w-full h-14 object-contain"
+                src={LogoWeb}
+                width={200}
+                height={64}
+              />
+            </div>
+            {/* Logo for mobile */}
+            <div className="relative block md:hidden">
+              <Image
+                alt="logo"
+                className="w-full h-12 object-contain"
+                src={LogoMobile}
+                width={200}
+                height={64}
+              />
+            </div>
           </Link>
         </div>
       </header>
