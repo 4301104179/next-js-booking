@@ -183,7 +183,7 @@ const UserDropdown: React.FC = () => {
   const mobileMenuRef = useRef<HTMLDivElement>(null); // Ref cho menu mobile
   const { user, loading, updateUser } = useAuth();
 
-  console.log("pathname", pathname);
+  console.log("pathname test", pathname);
 
   // Đóng dropdown khi click bên ngoài
   useEffect(() => {
