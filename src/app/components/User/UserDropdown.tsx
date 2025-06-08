@@ -181,9 +181,9 @@ const UserDropdown: React.FC = () => {
   const pathname = usePathname();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null); // Ref cho menu mobile
-  const { user, loading } = useAuth();
+  const { user, loading, updateUser } = useAuth();
 
-  console.log(pathname)
+  console.log("pathname", pathname);
 
   // Đóng dropdown khi click bên ngoài
   useEffect(() => {
@@ -209,8 +209,11 @@ const UserDropdown: React.FC = () => {
   const handleSignOut = async () => {
     try {
       await signOut(auth);
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
       setIsOpen(false);
       setIsMobileMenuOpen(false);
+      updateUser(null); // Cập nhật trạng thái user trong context
       router.push("/login");
     } catch (err) {
       console.error("Error signing out:", err);

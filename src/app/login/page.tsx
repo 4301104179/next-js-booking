@@ -6,21 +6,25 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import LogoWeb from "../assets/logo-booking.png";
 import LogoMobile from "../assets/logo-mobile.png";
-// import { auth, googleProvider, facebookProvider } from '@/lib/firebase';
-// import { signInWithPopup, onAuthStateChanged } from 'firebase/auth';
 import { auth, googleProvider, facebookProvider } from "../utils/firebase";
 import { onAuthStateChanged, signInWithPopup } from "firebase/auth";
+import { useAuth } from "@/app/context/AuthContext";
 
 const Login = () => {
   const [email, setEmail] = useState<string>("");
+  const [username, setUsername] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
   const [error, setError] = useState<string>("");
+  const [showLogin, setShowLogin] = useState<boolean>(true); // State để điều khiển form hiển thị
+  const [activeButton, setActiveButton] = useState<string>("login"); // State để theo dõi nút active
+  const [isLoading, setIsLoading] = useState<boolean>(false); // State cho loading
   const router = useRouter();
+  const { updateUser } = useAuth();
 
-  // Theo dõi trạng thái đăng nhập
+  // Theo dõi trạng thái đăng nhập Firebase
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        // Người dùng đã đăng nhập, điều hướng về trang chủ
         router.push("/");
       }
     });
@@ -30,9 +34,9 @@ const Login = () => {
   // Xử lý đăng nhập bằng Google
   const handleGoogleSignIn = async () => {
     try {
+      setIsLoading(true);
       setError("");
       await signInWithPopup(auth, googleProvider);
-      // Firebase sẽ tự động quản lý phiên đăng nhập
     } catch (err: Error | unknown) {
       console.error(err);
       if (err instanceof Error) {
@@ -40,12 +44,15 @@ const Login = () => {
       } else {
         setError("Đã có lỗi xảy ra. Vui lòng thử lại sau.");
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
   // Xử lý đăng nhập bằng Facebook
   const handleFacebookSignIn = async () => {
     try {
+      setIsLoading(true);
       setError("");
       await signInWithPopup(auth, facebookProvider);
     } catch (err: Error | unknown) {
@@ -55,15 +62,108 @@ const Login = () => {
       } else {
         setError("Đã có lỗi xảy ra. Vui lòng thử lại sau.");
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  // Xử lý đăng nhập bằng email (chưa triển khai backend)
-  const handleEmailSubmit = (e: React.FormEvent) => {
+  // Xử lý đăng nhập bằng form (gọi API Strapi)
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(
-      "Đăng nhập bằng email chưa được triển khai. Vui lòng sử dụng Google hoặc Facebook."
-    );
+    setIsLoading(true);
+    setError("");
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_DOMAIN}/api/auth/local`,
+        {
+          method: "POST",
+          headers: {
+            accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            identifier: username, // Sử dụng username làm identifier
+            password: password,
+          }),
+        }
+      );
+      const data = await response.json();
+      if (data.error) {
+        setError(
+          data.error.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại."
+        );
+      } else {
+        // Lưu token và thông tin người dùng (tạm thời lưu vào localStorage)
+        localStorage.setItem("token", data.jwt);
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            displayName: data.user.username,
+            email: data.user.email,
+          })
+        );
+        updateUser({
+          displayName: data.user.username,
+          email: data.user.email,
+        });
+        router.push("/");
+      }
+    } catch (err) {
+      console.error("handleLoginSubmit", err);
+      setError("Đã có lỗi xảy ra khi kết nối đến máy chủ.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Xử lý đăng ký bằng form (gọi API Strapi)
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError("");
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_DOMAIN}/api/auth/local/register`,
+        {
+          method: "POST",
+          headers: {
+            accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            username: username,
+            email: email,
+            password: password,
+          }),
+        }
+      );
+      const data = await response.json();
+      if (data.error) {
+        setError(
+          data.error.message || "Đăng ký thất bại. Vui lòng kiểm tra lại."
+        );
+      } else {
+        // Lưu token và thông tin người dùng (tạm thời lưu vào localStorage)
+        localStorage.setItem("token", data.jwt);
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            displayName: data.user.username,
+            email: data.user.email,
+          })
+        );
+        updateUser({
+          displayName: data.user.username,
+          email: data.user.email,
+        });
+        router.push("/");
+      }
+    } catch (err) {
+      console.error("handleRegisterSubmit", err);
+      setError("Đã có lỗi xảy ra khi kết nối đến máy chủ.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // Chuyển mã lỗi Firebase thành thông báo thân thiện
@@ -81,19 +181,10 @@ const Login = () => {
   };
 
   return (
-    <div className="bg-white text-black">
+    <div className="bg-white text-black min-h-screen">
       <header className="bg-booking-blue flex items-center justify-between px-4 sm:px-6 md:px-10 h-14">
         <div className="text-white font-semibold text-sm sm:text-base">
           <Link href="/">
-            {/* <Image
-              alt="Booking.com logo"
-              className="w-full h-12 object-cover"
-              src={Logo}
-              width={120}
-              height={48}
-              priority
-            /> */}
-            {/* Logo for desktop */}
             <div className="relative hidden md:block">
               <Image
                 alt="logo"
@@ -103,7 +194,6 @@ const Login = () => {
                 height={64}
               />
             </div>
-            {/* Logo for mobile */}
             <div className="relative block md:hidden">
               <Image
                 alt="logo"
@@ -124,34 +214,163 @@ const Login = () => {
           Bạn có thể đăng nhập tài khoản Booking.com của mình để truy cập các
           dịch vụ của chúng tôi.
         </p>
-        {error && (
-          <div className="text-red-600 text-xs mb-4 bg-red-100 p-2 rounded">
-            {error}
+
+        {/* Buttons Đăng ký và Đăng nhập */}
+        <div className="mb-6 flex justify-between">
+          <button
+            className={`w-1/2 mr-2 text-xs font-semibold py-2 rounded transition ${
+              activeButton === "register"
+                ? "border-2 border-booking-blue bg-white text-booking-blue hover:bg-gray-100"
+                : "bg-booking-button text-white hover:bg-booking-button-hover"
+            }`}
+            onClick={() => {
+              setShowLogin(false);
+              setActiveButton("register");
+              setEmail("");
+              setUsername("");
+              setPassword("");
+              setError("");
+            }}
+          >
+            Đăng ký
+          </button>
+          <button
+            className={`w-1/2 ml-2 text-xs font-semibold py-2 rounded transition ${
+              activeButton === "login"
+                ? "border-2 border-booking-blue bg-white text-booking-blue hover:bg-gray-100"
+                : "bg-booking-button text-white hover:bg-booking-button-hover"
+            }`}
+            onClick={() => {
+              setShowLogin(true);
+              setActiveButton("login");
+              setEmail("");
+              setUsername("");
+              setPassword("");
+              setError("");
+            }}
+          >
+            Đăng nhập
+          </button>
+        </div>
+
+        {/* Form Đăng nhập */}
+        {showLogin && (
+          <form onSubmit={handleLoginSubmit}>
+            {error && (
+              <div className="text-red-600 text-xs mb-4 bg-red-100 p-2 rounded">
+                {error}
+              </div>
+            )}
+            <label
+              className="block text-xs font-semibold mb-1 text-black"
+              htmlFor="login-username"
+            >
+              Tên người dùng
+            </label>
+            <input
+              className="w-full border border-gray-300 rounded px-3 py-2 text-xs text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-booking-button mb-2"
+              id="login-username"
+              placeholder="Nhập tên người dùng"
+              required
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+            <label
+              className="block text-xs font-semibold mb-1 text-black"
+              htmlFor="login-password"
+            >
+              Mật khẩu
+            </label>
+            <input
+              className="w-full border border-gray-300 rounded px-3 py-2 text-xs text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-booking-button"
+              id="login-password"
+              placeholder="Nhập mật khẩu"
+              required
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              className="mt-4 w-full bg-booking-button text-white text-xs font-semibold py-2 rounded hover:bg-booking-button-hover"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? "Đang xử lý..." : "Đăng nhập"}
+            </button>
+          </form>
+        )}
+
+        {/* Form Đăng ký */}
+        {!showLogin && (
+          <form onSubmit={handleRegisterSubmit}>
+            {error && (
+              <div className="text-red-600 text-xs mb-4 bg-red-100 p-2 rounded">
+                {error}
+              </div>
+            )}
+            <label
+              className="block text-xs font-semibold mb-1 text-black"
+              htmlFor="reg-username"
+            >
+              Tên người dùng
+            </label>
+            <input
+              className="w-full border border-gray-300 rounded px-3 py-2 text-xs text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-booking-button mb-2"
+              id="reg-username"
+              placeholder="Nhập tên người dùng"
+              required
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+            <label
+              className="block text-xs font-semibold mb-1 text-black"
+              htmlFor="reg-email"
+            >
+              Địa chỉ email
+            </label>
+            <input
+              className="w-full border border-gray-300 rounded px-3 py-2 text-xs text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-booking-button mb-2"
+              id="reg-email"
+              placeholder="Nhập địa chỉ email"
+              required
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <label
+              className="block text-xs font-semibold mb-1 text-black"
+              htmlFor="reg-password"
+            >
+              Mật khẩu
+            </label>
+            <input
+              className="w-full border border-gray-300 rounded px-3 py-2 text-xs text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-booking-button"
+              id="reg-password"
+              placeholder="Nhập mật khẩu"
+              required
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              className="mt-4 w-full bg-booking-button text-white text-xs font-semibold py-2 rounded hover:bg-booking-button-hover"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? "Đang xử lý..." : "Đăng ký"}
+            </button>
+          </form>
+        )}
+
+        {/* Overlay loading */}
+        {isLoading && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-booking-blue"></div>
           </div>
         )}
-        <form onSubmit={handleEmailSubmit}>
-          <label
-            className="block text-xs font-semibold mb-1 text-black"
-            htmlFor="email"
-          >
-            Địa chỉ email
-          </label>
-          <input
-            className="w-full border border-gray-300 rounded px-3 py-2 text-xs text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-booking-button"
-            id="email"
-            placeholder="Nhập địa chỉ email của bạn"
-            required
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <button
-            className="mt-4 w-full bg-booking-button text-white text-xs font-semibold py-2 rounded hover:bg-booking-button-hover"
-            type="submit"
-          >
-            Tiếp tục với email
-          </button>
-        </form>
+
         <div className="relative my-6 text-center text-xs text-gray-500">
           <hr className="border-gray-300" />
           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2">
@@ -163,6 +382,7 @@ const Login = () => {
             aria-label="Continue with Google"
             className="border border-gray-300 rounded p-3 flex items-center justify-center w-12 h-12 hover:bg-gray-100 transition"
             onClick={handleGoogleSignIn}
+            disabled={isLoading}
           >
             <Image
               alt="Google logo, multicolor G letter"
@@ -189,6 +409,7 @@ const Login = () => {
             aria-label="Continue with Facebook"
             className="border border-gray-300 rounded p-3 flex items-center justify-center w-12 h-12 hover:bg-gray-100 transition"
             onClick={handleFacebookSignIn}
+            disabled={isLoading}
           >
             <Image
               alt="Facebook logo, white F letter on blue background"
