@@ -3,6 +3,7 @@ import Footer from "../app/components/Footer";
 import Hero from "../app/components/Hero";
 import PopularDestinations from "../app/components/PopularDestinations";
 import AccommodationTypes from "../app/components/AccommodationTypes";
+import UniqueAccommodation from "../app/components/UniqueAccommodation";
 import SearchBar from "../app/components/SearchBar";
 import QuickBooking from "../app/components/QuickBooking";
 import MoreBookingInfo from "../app/components/MoreBookingInfo";
@@ -18,6 +19,7 @@ export default function HomePage() {
       <SearchBar />
       <Promotions />
       <AccommodationTypes />
+      <UniqueAccommodation />
       <QuickBooking />
       <PopularDestinations />
       <ExploreVietnam />
