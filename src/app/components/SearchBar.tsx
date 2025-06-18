@@ -108,7 +108,7 @@
 
 "use client"; // Đánh dấu là Client Component vì sử dụng useState và react-select
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Select from "react-select";
 import { useRouter } from "next/navigation";
 import { SingleValue } from "react-select";
@@ -158,13 +158,27 @@ const SearchBar = () => {
   const [error, setError] = useState<string>("");
   const router = useRouter();
 
+  useEffect(() => {
+    const today = new Date();
+    const formattedToday = today.toISOString().split("T")[0]; // Định dạng yyyy-MM-dd
+    const twoDaysLater = new Date(today);
+    twoDaysLater.setDate(today.getDate() + 2);
+    const formattedTwoDaysLater = twoDaysLater.toISOString().split("T")[0];
+
+    setFilters((prev) => ({
+      ...prev,
+      checkInDate: formattedToday,
+      checkOutDate: formattedTwoDaysLater,
+    }));
+  }, []);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
     setError(""); // Xóa lỗi khi người dùng nhập
   };
 
-  const handleSelectChange : OnChangeHandler = (newValue) => {
+  const handleSelectChange: OnChangeHandler = (newValue) => {
     setFilters((prev) => ({
       ...prev,
       destination: newValue?.value ? newValue.value : "",
@@ -246,6 +260,7 @@ const SearchBar = () => {
             value={filters.checkInDate}
             onChange={handleInputChange}
             type="date"
+            min={new Date().toISOString().split("T")[0]}
           />
         </div>
 
@@ -259,6 +274,7 @@ const SearchBar = () => {
             value={filters.checkOutDate}
             onChange={handleInputChange}
             type="date"
+            min={filters.checkInDate || new Date().toISOString().split("T")[0]}
           />
         </div>
 
