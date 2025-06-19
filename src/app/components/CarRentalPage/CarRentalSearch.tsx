@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 // Định nghĩa kiểu dữ liệu cho filters
 interface Filters {
@@ -45,6 +45,19 @@ const CarRentalSearch: React.FC<CarRentalSearchProps> = ({ cars }) => {
   });
 
   console.log(cars, "cars from CarRentalSearch");
+  useEffect(() => {
+    const today = new Date();
+    const formattedToday = today.toISOString().split("T")[0]; // Định dạng yyyy-MM-dd
+    const twoDaysLater = new Date(today);
+    twoDaysLater.setDate(today.getDate() + 2);
+    const formattedTwoDaysLater = twoDaysLater.toISOString().split("T")[0];
+
+    setFilters((prev) => ({
+      ...prev,
+      pickupDate: formattedToday,
+      dropoffDate: formattedTwoDaysLater,
+    }));
+  }, []);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -94,6 +107,7 @@ const CarRentalSearch: React.FC<CarRentalSearchProps> = ({ cars }) => {
               type="date"
               value={filters.pickupDate}
               onChange={handleInputChange}
+              min={new Date().toISOString().split("T")[0]}
             />
           </div>
         </div>
@@ -122,6 +136,7 @@ const CarRentalSearch: React.FC<CarRentalSearchProps> = ({ cars }) => {
               type="date"
               value={filters.dropoffDate}
               onChange={handleInputChange}
+              min={filters.checkInDate || new Date().toISOString().split("T")[0]}
             />
           </div>
         </div>
