@@ -136,7 +136,7 @@ const CarRentalSearch: React.FC<CarRentalSearchProps> = ({ cars }) => {
               type="date"
               value={filters.dropoffDate}
               onChange={handleInputChange}
-              min={filters.checkInDate || new Date().toISOString().split("T")[0]}
+              min={filters.pickupDate || new Date().toISOString().split("T")[0]}
             />
           </div>
         </div>
